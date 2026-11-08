@@ -59,7 +59,7 @@ Every phone number is rendered through `components/contact-links.tsx`, with the 
 
 ### Cookies
 
-Cookie consent is handled by Cookiebot, loaded by the Cookiebot tag in Google Tag Manager. That tag sets the Google Consent Mode defaults ("denied", or a returning visitor's stored choice) and updates them when the visitor chooses; the site has no consent code of its own. "Cookie-instellingen" in the footer (`components/cookie-settings-button.tsx`) calls `Cookiebot.renew()` to show the banner again.
+Cookie consent is handled by Cookiebot, loaded by the Cookiebot tag in Google Tag Manager. That tag sets the Google Consent Mode defaults ("denied", or a returning visitor's stored choice) and updates them when the visitor chooses; the site has no consent code of its own. "Cookie-instellingen" in the footer (`components/cookie-settings-button.tsx`) calls `Cookiebot.renew()` to show the banner again. Cookiebot's own floating icon is hidden in `app/globals.css`, because on phones it covered the "Bel direct" button.
 
 ## Search engines
 
