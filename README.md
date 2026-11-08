@@ -58,7 +58,7 @@ Every phone number is rendered through `components/contact-links.tsx`, with the 
 
 ### Cookies
 
-The cookie bar stores the visitor's choice in `localStorage`. An inline script in the root layout (`lib/consent.ts`) applies it as the Google Consent Mode default before GTM loads, so returning visitors are measured from the first hit; without a choice everything starts as "denied". "Cookie-instellingen" in the footer forgets the choice and shows the bar again.
+Cookie consent is handled by Cookiebot, loaded by the Cookiebot tag in Google Tag Manager. That tag sets the Google Consent Mode defaults ("denied", or a returning visitor's stored choice) and updates them when the visitor chooses; the site has no consent code of its own. "Cookie-instellingen" in the footer (`components/cookie-settings-button.tsx`) calls `Cookiebot.renew()` to show the banner again.
 
 ## Search engines
 

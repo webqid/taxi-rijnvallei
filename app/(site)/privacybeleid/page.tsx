@@ -64,6 +64,10 @@ export default function PrivacyPage() {
             advertentiecookies van Google plaatsen wij alleen als u daarvoor toestemming geeft.
           </li>
           <li>
+            <strong>Cookiebot</strong> (Usercentrics, EU) vraagt om uw cookiekeuze en bewaart die als bewijs van uw
+            toestemming.
+          </li>
+          <li>
             <strong>OpenStreetMap</strong>: de kaart op onze website wordt door OpenStreetMap geladen, waardoor uw
             IP-adres naar hen wordt gestuurd.
           </li>
@@ -76,11 +80,11 @@ export default function PrivacyPage() {
 
       <LegalSection title="Cookies">
         <p>
-          Bij uw eerste bezoek vragen wij om uw keuze. Kiest u &ldquo;Alleen noodzakelijk&rdquo;, dan worden er geen
-          meet- of advertentiecookies geplaatst. Uw keuze slaan wij op in uw browser, zodat wij u niet steeds opnieuw
-          hoeven te vragen. Kiest u &ldquo;Accepteren&rdquo;, dan mag Google statistieken verzamelen en het resultaat
-          van advertenties meten. U kunt uw keuze altijd wijzigen of uw toestemming intrekken via
-          &ldquo;Cookie-instellingen&rdquo; onderaan elke pagina; de melding verschijnt dan opnieuw.
+          Bij uw eerste bezoek vragen wij via Cookiebot om uw keuze. Kiest u &ldquo;Weigeren&rdquo;, dan worden er
+          alleen noodzakelijke cookies geplaatst. Met &ldquo;Statistieken&rdquo; mag Google meten hoe de website wordt
+          gebruikt, met &ldquo;Marketing&rdquo; ook het resultaat van advertenties. Uw keuze wordt in uw browser
+          bewaard, zodat wij u niet steeds opnieuw hoeven te vragen. U kunt uw keuze altijd wijzigen of uw toestemming
+          intrekken via &ldquo;Cookie-instellingen&rdquo; onderaan elke pagina.
         </p>
       </LegalSection>
 

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import { GoogleTagManager } from '@next/third-parties/google'
-import { CookieBar } from '@/components/cookie-bar'
 import Footer from '@/components/footer'
 import Header from '@/components/header'
 import { JsonLd } from '@/components/json-ld'
@@ -9,7 +8,6 @@ import { FloatingWhatsApp } from '@/components/floating-whatsapp'
 import { MobileCallBar } from '@/components/mobile-call-bar'
 import { SITE } from '@/lib/config/site'
 import { getOrganizationSchema } from '@/lib/config/structured-data'
-import { CONSENT_DEFAULT_SCRIPT } from '@/lib/consent'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' })
@@ -51,11 +49,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="nl" className={inter.variable}>
+      {/*
+        Cookie consent: the Cookiebot tag in this GTM container shows the banner
+        and sets Google Consent Mode ("denied" until the visitor chooses).
+      */}
       <GoogleTagManager gtmId={SITE.gtmId} />
-      <head>
-        {/* Google Consent Mode v2: the visitor's stored choice, or "denied" until they choose (lib/consent.ts). */}
-        <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />
-      </head>
       <body className="font-sans antialiased">
         <JsonLd data={getOrganizationSchema()} />
         <a
@@ -69,7 +67,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Footer />
         <MobileCallBar />
         <FloatingWhatsApp />
-        <CookieBar />
       </body>
     </html>
   )
