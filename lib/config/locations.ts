@@ -37,6 +37,7 @@ export interface LocationPage {
 
 const price = (id: RouteId) => formatRoutePrice(getRoute(id))
 const schipholDropOff = (regionId: string) => getFareRegion(regionId).fares.schiphol!.dropOff
+const schipholPickUp = (regionId: string) => getFareRegion(regionId).fares.schiphol!.pickUp
 
 const ede: LocationPage = {
   slug: 'taxi-ede',
@@ -464,7 +465,7 @@ const rhenen: LocationPage = {
     },
     {
       name: 'Schiphol',
-      description: `Vaste prijs vanuit Rhenen: €${schipholDropOff('rhenen-renkum')} wegbrengen, incl. ${AIRPORT_WAITING.freeMinutes} minuten gratis wachttijd bij ophalen.`,
+      description: `Vaste prijs vanuit Rhenen: €${schipholDropOff('rhenen-renkum')} wegbrengen, €${schipholPickUp('rhenen-renkum')} ophalen, met ${AIRPORT_WAITING.freeMinutes} minuten gratis wachttijd.`,
     },
   ],
   routes: [],

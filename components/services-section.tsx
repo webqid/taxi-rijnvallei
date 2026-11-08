@@ -33,8 +33,8 @@ const services = [
   },
   {
     icon: MapPin,
-    title: 'WUR vervoer',
-    description: 'Vervoer van en naar Wageningen Universiteit voor medewerkers en gasten.',
+    title: 'WUR-vervoer',
+    description: 'Vervoer van en naar Wageningen University & Research voor medewerkers en gasten.',
     href: '/taxi-wageningen',
   },
 ]

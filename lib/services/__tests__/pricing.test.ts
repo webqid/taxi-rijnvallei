@@ -95,7 +95,7 @@ describe('calculateLegPrice', () => {
     const result = calculateLegPrice(baseRoute, pickupAt, true, 2)
 
     expect(result.breakdown).toContainEqual({
-      label: 'Bagage toeslag',
+      label: 'Bagagetoeslag',
       amountCents: PRICING_CONFIG.luggageSurchargeCents,
     })
   })
@@ -180,7 +180,7 @@ describe('calculateQuote', () => {
     expect(result.totalCents).toBe(PRICING_CONFIG.minimumFareCents)
     expect(result.breakdown).toContainEqual(
       expect.objectContaining({
-        label: 'Opslag minimum tarief',
+        label: 'Opslag minimumtarief',
       })
     )
   })
@@ -245,6 +245,11 @@ describe('formatPrice', () => {
 
   it('should handle large amounts', () => {
     expect(formatPrice(123456)).toMatch(/1[.,]?234[,.]56/)
+  })
+
+  it('writes the euro sign without a space, like formatEuro', () => {
+    expect(formatPrice(1656)).toBe('€16,56')
+    expect(formatPrice(123456)).toBe('€1.234,56')
   })
 })
 

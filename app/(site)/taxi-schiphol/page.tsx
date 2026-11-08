@@ -22,6 +22,7 @@ export const metadata = pageMetadata({
   title: `Taxi naar Schiphol vanaf €${schiphol.dropOff} – vaste prijs`,
   description,
   path: '/taxi-schiphol',
+  ownShareImage: true,
 })
 
 export default function AirportPage() {

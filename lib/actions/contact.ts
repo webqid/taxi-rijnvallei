@@ -21,7 +21,8 @@ import { SITE } from '@/lib/config/site'
 
 export type ContactResult = { ok: true } | { ok: false; error: string }
 
-const GENERIC_ERROR = `Verzenden is niet gelukt. Bel ons op ${SITE.phone.display} of stuur een WhatsApp.`
+// Kept short: the form shows tappable call and WhatsApp links under every error.
+const GENERIC_ERROR = 'Verzenden is niet gelukt.'
 
 // Per server instance: enough to stop a single script, not a distributed attack.
 const RATE_LIMIT = { max: 5, windowMs: 10 * 60 * 1000 }
@@ -54,7 +55,7 @@ export async function sendContactMessage(input: unknown): Promise<ContactResult>
   const requestHeaders = await headers()
   const ip = requestHeaders.get('x-forwarded-for')?.split(',')[0]?.trim() || requestHeaders.get('x-real-ip') || 'unknown'
   if (isRateLimited(ip)) {
-    return { ok: false, error: `U heeft al enkele berichten gestuurd. Bel ons op ${SITE.phone.display} als het dringend is.` }
+    return { ok: false, error: 'U heeft al enkele berichten gestuurd.' }
   }
 
   const email = buildContactEmail(message)

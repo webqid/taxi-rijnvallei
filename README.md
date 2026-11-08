@@ -7,7 +7,7 @@ Website for Taxi Rijnvallei, a taxi company in Ede, Wageningen and the surroundi
 | URL | Purpose |
 | --- | --- |
 | `/` | Home: booking box (destination tiles with prices, sends the ride via WhatsApp), popular rides, airport fares, reviews, how it works, work area, FAQ, contact |
-| `/taxi-ede`, `/taxi-wageningen`, `/taxi-bennekom`, `/taxi-veenendaal`, `/taxi-lunteren`, `/taxi-barneveld`, `/taxi-arnhem` | Local landing pages with local text, the owner's fixed route prices, fixed airport fares and a local FAQ |
+| `/taxi-ede`, `/taxi-wageningen`, `/taxi-bennekom`, `/taxi-veenendaal`, `/taxi-lunteren`, `/taxi-barneveld`, `/taxi-renkum`, `/taxi-rhenen`, `/taxi-arnhem` | Local landing pages with local text, the owner's fixed route prices, fixed airport fares and a local FAQ |
 | `/taxi-schiphol` | Airport landing page: fixed fares per region, free waiting time, how pickup works |
 | `/werkgebied` | Overview of all places with their cheapest prices; the "Werkgebied" menu points here |
 | `/tarieven` | All fixed route prices, taximeter rates, airport fares per region, price FAQ |
@@ -15,7 +15,7 @@ Website for Taxi Rijnvallei, a taxi company in Ede, Wageningen and the surroundi
 | `/bereken` | Price calculator with reservation request. **Hidden** (redirects to `/`) while `SITE.features.priceCalculator` is `false` |
 | `/review` | Redirects to the Google review form (short link for cards and WhatsApp) |
 | `/review-link` | For the owner, not linked and `noindex`: send the review link to a customer by WhatsApp or e-mail with one click, plus a QR code to print |
-| `/[slug]` | Fallback for any other one-segment URL (older ad landing pages), `noindex` |
+| `/[slug]` | Fallback for any other one-segment URL (older ad landing pages), `noindex`. The URL never becomes page text: `/taxi-doorwerth` gets "Taxi Doorwerth" because Doorwerth is in the fare regions or `SECONDARY_AREAS`; any other slug gets a general heading |
 
 ## Editing content
 
@@ -35,7 +35,7 @@ The FAQ answers, page titles and structured data read prices from these files, s
 
 ### Reviews
 
-- **Public:** the "Reed u met ons?" card in the contact section, the buttons in the reviews section and a footer link all point to `/review`, which redirects to the Google review form.
+- **Public:** the "Schrijf een review op Google" button in the reviews section and the "Schrijf een review" link in the footer point to `/review`, which redirects to the Google review form.
 - **Set the form link** in `lib/config/site.ts`: paste the link from Google Business Profile (Reviews › Vraag om reviews, looks like `https://g.page/r/…/review`) in `googleReviewUrl`, or set `googlePlaceId`. Until one is set, `/review` opens Google Maps and `/review-link` shows a warning. A redeploy is needed after changing it.
 - **Owner:** `/review-link` (bookmark it on the phone): type the customer's name and phone number or e-mail address, tap "Stuur via WhatsApp" or "Stuur via e-mail" and the message with the link opens ready to send. It also has the QR code for a card or sticker. Nothing is stored.
 - The message goes to every customer alike. Do not ask only happy customers or offer a reward: Google does not allow it.
@@ -45,7 +45,7 @@ The FAQ answers, page titles and structured data read prices from these files, s
 - **Header:** Luchthaven · Zakelijk · Tarieven · Werkgebied ▾ (a menu with every place; the label itself opens `/werkgebied`), the phone number and "Reserveren". The current page is marked (`aria-current`).
 - **"Reserveren"** goes to the booking box on the home page and to the contact form of the page you are on; from other pages (the 404 page) to the home page's contact form. See `reserveTarget` in `lib/navigation.ts`.
 - **Place switcher** under the hero of every city page, and "Alle plaatsen" in the footer.
-- Places are listed once, in `LOCATIONS` (`lib/config/locations.ts`); the header, switcher, footer, overview and sitemap all read it. A new place needs only a new entry and a page file.
+- Places are listed once, in `LOCATIONS` (`lib/config/locations.ts`); the header, switcher, footer, overview and sitemap all read it. A new place needs only a new entry and a page folder with `page.tsx` and `opengraph-image.tsx` (copy an existing one).
 - The parts of the header that read the URL (`usePathname`) sit in `<Suspense>` with a static fallback: on `/[slug]` the URL is known at request time only.
 
 ### Price calculator
@@ -56,12 +56,17 @@ The calculator is hidden. `SITE.features.priceCalculator` in `site.ts` is `false
 
 Every phone number is rendered through `components/contact-links.tsx`, with the number in its own text node exactly as in `SITE.phone.display` (`0317-844466`). Google Ads "calls from website" conversion tracking (set up in GTM) can therefore replace it with a forwarding number. Calls to action carry a `data-cta` attribute (`call-hero`, `whatsapp-bar`, ...) for GTM click triggers, and successful form submissions push a GA4 `generate_lead` event to the data layer.
 
+### Cookies
+
+The cookie bar stores the visitor's choice in `localStorage`. An inline script in the root layout (`lib/consent.ts`) applies it as the Google Consent Mode default before GTM loads, so returning visitors are measured from the first hit; without a choice everything starts as "denied". "Cookie-instellingen" in the footer forgets the choice and shows the bar again.
+
 ## Search engines
 
 - `app/sitemap.ts`: one `lastmod` per page. Change the date of a page when its content changes; Google ignores `lastmod` when it is not accurate. No `priority`/`changefreq` (Google ignores them).
 - `app/robots.ts` allows everything except `/api/`. `/llms.txt` (`app/llms.txt/route.ts`) is a plain-text summary for AI assistants, built from the same price data as the pages.
 - Structured data (`lib/config/structured-data.ts`): logo is `/logo.png` (`app/logo.png/route.tsx`, the steering wheel), `sameAs`/`hasMap` is `SITE.googleMapsUrl`.
-- Share images: every local page and `/taxi-schiphol` has its own `opengraph-image` (`lib/og-image.tsx`), generated at build time. A photo is used when a JPEG exists in `OG_PHOTOS`.
+- Share images: every local page and `/taxi-schiphol` has its own `opengraph-image` (`lib/og-image.tsx`), generated at build time. A photo is used when a JPEG exists in `OG_PHOTOS`. Every other page uses the site image (`app/opengraph-image.tsx`), which `pageMetadata` in `lib/seo.ts` adds back because a page's `openGraph` replaces the root layout's. Pages with their own image file pass `ownShareImage: true`: Next.js ignores the file when `openGraph.images` is set.
+- Old WordPress URLs redirect permanently to their new page (`redirects()` in `next.config.ts`), so their links and rankings carry over. Add the ones you find in Search Console (Pages report).
 - `/privacybeleid` and `/algemene-voorwaarden` are plain pages (`components/legal-page.tsx`). Have the owner read them and update the date when something changes.
 
 ## Architecture
@@ -83,7 +88,7 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). No environment variables are required.
+Open [http://localhost:3000](http://localhost:3000). Only the contact form needs environment variables: copy `.env.example` to `.env.local` and fill it in, or set `CONTACT_DRY_RUN=1` to log messages instead of sending them.
 
 ## Scripts
 
@@ -100,7 +105,7 @@ pnpm test:e2e     # E2E tests (Playwright)
 
 ## Testing
 
-- **Unit tests** (`lib/services/__tests__`): pricing, fixed airport fares, night and weekend surcharges. Times are tested in Dutch time, independent of the machine's time zone.
+- **Unit tests** (`__tests__` folders in `lib`): pricing, fixed airport fares, night and weekend surcharges, route prices, the contact e-mail and the review link. Times are tested in Dutch time, independent of the machine's time zone.
 - **E2E tests** (`e2e/`): price calculator, contact and reservation forms, landing pages, mobile call bar, `/review`. The contact form runs in dry-run mode (`CONTACT_DRY_RUN=1`, set by `playwright.config.ts`; set it yourself on a server you pass as `BASE_URL`), so the tests never send real e-mails. The calculator tests use the real Nominatim and OSRM services. Set `BASE_URL` to test a server that is already running, and `E2E_PRODUCTION=1` as well when that is a production build (`next start`), which enables the caching test.
 
 ## API routes

@@ -9,6 +9,7 @@ import { FloatingWhatsApp } from '@/components/floating-whatsapp'
 import { MobileCallBar } from '@/components/mobile-call-bar'
 import { SITE } from '@/lib/config/site'
 import { getOrganizationSchema } from '@/lib/config/structured-data'
+import { CONSENT_DEFAULT_SCRIPT } from '@/lib/consent'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' })
@@ -52,12 +53,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="nl" className={inter.variable}>
       <GoogleTagManager gtmId={SITE.gtmId} />
       <head>
-        {/* Google Consent Mode v2: deny by default until the visitor consents (see CookieBar). */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});`,
-          }}
-        />
+        {/* Google Consent Mode v2: the visitor's stored choice, or "denied" until they choose (lib/consent.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />
       </head>
       <body className="font-sans antialiased">
         <JsonLd data={getOrganizationSchema()} />

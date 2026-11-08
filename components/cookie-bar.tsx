@@ -4,8 +4,7 @@ import { useEffect, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { Cookie } from "lucide-react"
 import { Button } from "@/components/ui/button"
-
-const CONSENT_KEY = "cookie-consent"
+import { CONSENT_STORAGE_KEY as CONSENT_KEY } from "@/lib/consent"
 
 type ConsentValue = "granted" | "denied"
 
@@ -66,13 +65,36 @@ function saveConsent(consent: ConsentState) {
   listeners.forEach((listener) => listener())
 }
 
+/** Forgets the choice, so the bar asks again. Until then nothing is measured. */
+function resetConsent() {
+  memoryConsent = null
+  try {
+    localStorage.removeItem(CONSENT_KEY)
+  } catch {
+    // Storage blocked: clearing the in-memory value is enough.
+  }
+  updateGtagConsent({ analytics: "denied", marketing: "denied" })
+  listeners.forEach((listener) => listener())
+}
+
+/** "Cookie-instellingen" in the footer: change or withdraw consent as easily as giving it. */
+export function CookieSettingsButton({ className }: { className?: string }) {
+  return (
+    <button type="button" onClick={resetConsent} className={className}>
+      Cookie-instellingen
+    </button>
+  )
+}
+
 export function CookieBar() {
   // On the server (and during hydration) the bar is hidden; it appears in the
   // browser only when no choice was stored yet.
   const rawConsent = useSyncExternalStore(subscribe, readConsent, () => "server")
   const consent = parseConsent(rawConsent)
 
-  // Re-apply a stored choice on every page load: Consent Mode starts as "denied".
+  // The inline script in the root layout applies the stored choice before GTM
+  // loads; this keeps Consent Mode in step when the choice changes, also when
+  // it was made in another tab.
   useEffect(() => {
     if (consent) updateGtagConsent(consent)
   }, [rawConsent]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -89,8 +111,8 @@ export function CookieBar() {
         <div className="flex items-start gap-3 sm:items-center">
           <Cookie className="mt-0.5 size-5 shrink-0 text-muted-foreground sm:mt-0" />
           <p className="text-sm text-muted-foreground">
-            Wij gebruiken cookies om uw ervaring te verbeteren en ons websiteverkeer te analyseren.
-            Lees ons{" "}
+            Met uw toestemming gebruiken wij cookies van Google om te meten hoe onze website wordt gebruikt
+            en welke advertenties werken. Lees ons{" "}
             <Link href="/privacybeleid" prefetch={false} className="underline hover:text-foreground">
               privacybeleid
             </Link>{" "}

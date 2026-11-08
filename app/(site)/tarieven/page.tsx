@@ -6,7 +6,7 @@ import { RoutePrices } from '@/components/route-prices'
 import { lowestDropOffFare } from '@/lib/config/airport-fares'
 import { faqData } from '@/lib/config/faq-data'
 import { PRICING_CONFIG } from '@/lib/config/pricing'
-import { FIXED_PRICE_ROUTES } from '@/lib/config/route-examples'
+import { FIXED_PRICE_ROUTES, formatRoutePrice, getRoute } from '@/lib/config/route-examples'
 import { formatPrice } from '@/lib/services/pricing'
 import { pageMetadata } from '@/lib/seo'
 
@@ -18,8 +18,8 @@ const PRICE_QUESTIONS = [
 ]
 
 export const metadata = pageMetadata({
-  title: 'Taxi tarieven Ede en Wageningen',
-  description: `Taxitarieven van Taxi Rijnvallei: vaste prijzen per route (binnen Ede €25), naar Schiphol vanaf €${lowestDropOffFare('schiphol')} en ${formatPrice(PRICING_CONFIG.standaard.perKmCents)} per km op de taximeter.`,
+  title: 'Taxitarieven in Ede en Wageningen',
+  description: `Taxitarieven van Taxi Rijnvallei: vaste prijzen per route (binnen Ede ${formatRoutePrice(getRoute('ede-station'))}), naar Schiphol vanaf €${lowestDropOffFare('schiphol')} en ${formatPrice(PRICING_CONFIG.standaard.perKmCents)} per km op de taximeter.`,
   path: '/tarieven',
 })
 

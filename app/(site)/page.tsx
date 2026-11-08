@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/json-ld'
 import LocalSection from '@/components/local-section'
 import { ReviewsSection } from '@/components/reviews-section'
 import { RoutePrices } from '@/components/route-prices'
-import { lowestDropOffFare } from '@/lib/config/airport-fares'
+import { AIRPORT_WAITING, lowestDropOffFare } from '@/lib/config/airport-fares'
 import { HOME_ROUTES } from '@/lib/config/route-examples'
 import { SITE } from '@/lib/config/site'
 import { getHowToSchema, getSpeakableSchema } from '@/lib/config/structured-data'
@@ -16,7 +16,7 @@ import { pageMetadata } from '@/lib/seo'
 export const metadata = pageMetadata({
   title: 'Taxi Rijnvallei | Taxi in Ede, Wageningen en omgeving | 24/7',
   absoluteTitle: true,
-  description: `Uw taxi in Ede, Wageningen, Bennekom en Veenendaal. Vaste prijs naar Schiphol (€${lowestDropOffFare('schiphol')}), 45 min gratis wachttijd en 24/7 bereikbaar. Bel ${SITE.phone.display}.`,
+  description: `Uw taxi in Ede, Wageningen, Bennekom en Veenendaal. Vaste prijs naar Schiphol (€${lowestDropOffFare('schiphol')}), ${AIRPORT_WAITING.freeMinutes} min gratis wachttijd en 24/7 bereikbaar. Bel ${SITE.phone.display}.`,
   path: '/',
 })
 

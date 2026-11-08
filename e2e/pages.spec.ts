@@ -85,6 +85,19 @@ test.describe('Unknown URLs', () => {
     expect(await response.text()).toContain('noindex')
   })
 
+  test('the words in a made-up URL never appear on the page', async ({ page }) => {
+    await page.goto('/verzonnen-tekst-e2e')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Uw taxi in Ede, Wageningen en omgeving')
+    await expect(page).not.toHaveTitle(/verzonnen/i)
+    await expect(page.getByText(/verzonnen/i)).toHaveCount(0)
+  })
+
+  test('an old WordPress page redirects permanently to its new page', async ({ request }) => {
+    const response = await request.get('/goedkope-schiphol-taxi', { maxRedirects: 0 })
+    expect(response.status()).toBe(308)
+    expect(response.headers().location).toBe('/taxi-schiphol')
+  })
+
   // `next dev` never caches pages: run with E2E_PRODUCTION=1 against `next start`.
   test('a valid unknown slug is cached after its first visit', async ({ request }) => {
     test.skip(!process.env.E2E_PRODUCTION, 'Needs a production build (E2E_PRODUCTION=1)')

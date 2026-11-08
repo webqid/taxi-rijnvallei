@@ -34,7 +34,7 @@ export const PICKUP_STEPS = [
 export const AIRPORT_SERVICES = [
   { icon: Clock, title: 'Altijd stipt op tijd', description: 'Uw taxi staat op tijd op het afgesproken adres.' },
   { icon: Briefcase, title: 'Bagageservice', description: 'De chauffeur draagt uw bagage, ook van bovenverdiepingen.' },
-  { icon: Smile, title: 'Hulp bij instappen', description: 'Hulp nodig met in- en uitstappen? Wij helpen u graag.' },
+  { icon: Smile, title: 'Hulp bij instappen', description: 'Hulp nodig bij het in- en uitstappen? Wij helpen u graag.' },
   { icon: MapPin, title: 'Juiste vertrekhal', description: 'Wij zetten u af bij de juiste vertrekhal.' },
 ]
 

@@ -15,11 +15,15 @@ const nextConfig: NextConfig = {
     qualities: [60, 75],
   },
   async redirects() {
-    // The price calculator is hidden (SITE.features.priceCalculator): send
-    // anyone with an old link or bookmark to the home page.
-    return SITE.features.priceCalculator
-      ? []
-      : [{ source: '/bereken', destination: '/', permanent: false }]
+    return [
+      // Pages of the old WordPress site, so their links and rankings move to the
+      // new page instead of the noindex fallback (app/[slug]). Add more from
+      // Search Console (Pages report) when you find them.
+      { source: '/goedkope-schiphol-taxi', destination: '/taxi-schiphol', permanent: true },
+      // The price calculator is hidden (SITE.features.priceCalculator): send
+      // anyone with an old link or bookmark to the home page.
+      ...(SITE.features.priceCalculator ? [] : [{ source: '/bereken', destination: '/', permanent: false }]),
+    ]
   },
 }
 

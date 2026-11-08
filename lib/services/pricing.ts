@@ -106,7 +106,7 @@ export function calculateLegPrice(
   // Luggage surcharge
   if (luggage) {
     breakdown.push({
-      label: `${prefix}Bagage toeslag`,
+      label: `${prefix}Bagagetoeslag`,
       amountCents: PRICING_CONFIG.luggageSurchargeCents,
     })
   }
@@ -310,7 +310,7 @@ export function calculateQuote(
   if (totalCents < PRICING_CONFIG.minimumFareCents) {
     const difference = PRICING_CONFIG.minimumFareCents - totalCents
     breakdown.push({
-      label: 'Opslag minimum tarief',
+      label: 'Opslag minimumtarief',
       amountCents: difference,
     })
     totalCents = PRICING_CONFIG.minimumFareCents
@@ -336,14 +336,19 @@ export function calculateQuote(
   }
 }
 
+const euroFormat = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' })
+
 /**
- * Format cents as EUR currency string ("€ 16,56")
+ * Format cents as EUR currency string ("€16,56"). The space nl-NL puts after
+ * the euro sign is left out, so cents match the whole euros of formatEuro
+ * ("€150") when both appear in one sentence.
  */
 export function formatPrice(cents: number): string {
-  return new Intl.NumberFormat('nl-NL', {
-    style: 'currency',
-    currency: 'EUR',
-  }).format(cents / 100)
+  return euroFormat
+    .formatToParts(cents / 100)
+    .filter((part) => part.type !== 'literal')
+    .map((part) => part.value)
+    .join('')
 }
 
 /**

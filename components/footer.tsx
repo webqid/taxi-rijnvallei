@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { cacheLife } from 'next/cache'
 import { Clock, Mail, MessageCircle, Phone } from 'lucide-react'
 import { PhoneLink } from '@/components/contact-links'
+import { CookieSettingsButton } from '@/components/cookie-bar'
 import { LogoMark } from '@/components/steering-wheel'
 import { LOCATIONS } from '@/lib/config/locations'
 import { SITE, whatsappHref } from '@/lib/config/site'
@@ -122,13 +123,14 @@ export default function Footer() {
           <p>
             © <CurrentYear /> {SITE.name}. Alle rechten voorbehouden.
           </p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
             <Link href="/privacybeleid" className="transition-colors hover:text-background">
               Privacybeleid
             </Link>
             <Link href="/algemene-voorwaarden" className="transition-colors hover:text-background">
               Algemene voorwaarden
             </Link>
+            <CookieSettingsButton className="cursor-pointer transition-colors hover:text-background" />
           </div>
         </div>
       </div>

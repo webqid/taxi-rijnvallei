@@ -53,7 +53,7 @@ test.describe('Booking Widget', () => {
     await expect(page.getByText('Uw offerte')).toBeVisible({ timeout: 30000 })
     await expect(page.getByText('Vaste prijs', { exact: true })).toBeVisible()
     await expect(page.getByText('Vaste prijs Bennekom → Schiphol')).toBeVisible()
-    await expect(page.getByText('€ 150,00').first()).toBeVisible()
+    await expect(page.getByText('€150,00').first()).toBeVisible()
   })
 
   test('should add stopover and swap, then compute quote', async ({ page }) => {

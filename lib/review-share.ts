@@ -6,12 +6,13 @@
 
 /**
  * Turns a phone number as typed ("06 12345678", "+31 6 12345678",
- * "0031612345678") into the digits WhatsApp expects ("31612345678").
- * Returns null when it is not a usable number. A number needs a leading 0
- * (Dutch), 00 or + so the country is clear.
+ * "+31 (0)6 12345678", "0031612345678") into the digits WhatsApp expects
+ * ("31612345678"). Returns null when it is not a usable number. A number needs
+ * a leading 0 (Dutch), 00 or + so the country is clear.
  */
 export function normalizePhone(input: string): string | null {
-  const typed = input.trim().replace(/[\s().-]/g, '')
+  // "(0)" is the trunk prefix of "+31 (0)6 …", not part of the international number.
+  const typed = input.trim().replace(/\(0\)/g, '').replace(/[\s().-]/g, '')
   let digits: string
   if (typed.startsWith('+')) digits = typed.slice(1)
   else if (typed.startsWith('00')) digits = typed.slice(2)

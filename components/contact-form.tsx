@@ -6,10 +6,11 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { PhoneLink } from '@/components/contact-links'
 import { sendContactMessage } from '@/lib/actions/contact'
 import { trackLead } from '@/lib/analytics'
 import { useBookingContext, type BookingData } from '@/lib/context/booking-context'
-import { SITE } from '@/lib/config/site'
+import { whatsappHref } from '@/lib/config/site'
 import { formatDistance, formatDuration, formatPrice } from '@/lib/services/pricing'
 
 const TIME_ZONE = 'Europe/Amsterdam'
@@ -185,7 +186,7 @@ export function ContactForm() {
     } catch {
       // Network error, or the page is from an older deployment ("Failed to find Server Action").
       setStatus('error')
-      setErrorMessage(`Verzenden is niet gelukt. Ververs de pagina en probeer het opnieuw, of bel ons op ${SITE.phone.display}.`)
+      setErrorMessage('Verzenden is niet gelukt. Ververs de pagina en probeer het opnieuw.')
     }
   }
 
@@ -197,10 +198,7 @@ export function ContactForm() {
           <h3 className="mb-2 text-xl font-semibold">Bedankt voor uw aanvraag!</h3>
           <p className="text-muted-foreground">
             Wij nemen zo snel mogelijk contact met u op. Haast? Bel ons op{' '}
-            <a href={`tel:${SITE.phone.e164}`} className="font-semibold text-primary">
-              {SITE.phone.display}
-            </a>
-            .
+            <PhoneLink cta="contact-success" className="font-semibold text-primary" />.
           </p>
           <Button variant="outline" className="mt-6" onClick={() => setStatus('idle')}>
             Nog een bericht sturen
@@ -276,9 +274,25 @@ export function ContactForm() {
           </div>
 
           {status === 'error' && (
-            <p className="text-sm font-medium text-destructive" role="alert">
-              {errorMessage}
-            </p>
+            // The way out when sending fails: tappable links, because iOS does not
+            // turn plain phone numbers into links on this site (formatDetection).
+            <div className="space-y-1 text-sm" role="alert">
+              <p className="font-medium text-destructive">{errorMessage}</p>
+              <p className="text-muted-foreground">
+                Bel ons direct op{' '}
+                <PhoneLink cta="contact-error" className="font-semibold text-primary underline" /> of stuur een{' '}
+                <a
+                  href={whatsappHref()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cta="whatsapp-contact-error"
+                  className="font-semibold text-primary underline"
+                >
+                  WhatsApp
+                </a>
+                .
+              </p>
+            </div>
           )}
 
           <Button type="submit" size="xl" className="w-full" disabled={status === 'sending'}>

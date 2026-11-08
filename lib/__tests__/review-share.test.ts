@@ -14,6 +14,11 @@ describe('normalizePhone', () => {
     expect(normalizePhone('+32 475 12 34 56')).toBe('32475123456')
   })
 
+  it('drops the (0) of "+31 (0)6", common in e-mail signatures', () => {
+    expect(normalizePhone('+31 (0)6 12345678')).toBe('31612345678')
+    expect(normalizePhone('0031 (0)6-12345678')).toBe('31612345678')
+  })
+
   it('rejects numbers without a clear country or with too few digits', () => {
     expect(normalizePhone('612345678')).toBeNull()
     expect(normalizePhone('06 123')).toBeNull()

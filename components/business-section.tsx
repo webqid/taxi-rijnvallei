@@ -16,7 +16,7 @@ export const BUSINESS_SERVICES = [
   },
   {
     icon: GraduationCap,
-    title: 'WUR vervoer',
+    title: 'WUR-vervoer',
     description: 'Vervoer van en naar Wageningen University & Research. Voor medewerkers, gasten en studenten.',
   },
   {

@@ -52,15 +52,16 @@ export default function PrivacyPage() {
       <LegalSection title="Met wie delen wij gegevens?">
         <ul>
           <li>
-            <strong>Resend</strong> bezorgt de berichten van het contactformulier per e-mail bij ons.
+            <strong>Resend</strong> (Verenigde Staten) bezorgt de berichten van het contactformulier per e-mail bij
+            ons.
           </li>
           <li>
             <strong>WhatsApp (Meta)</strong> als u ons via WhatsApp een bericht stuurt. De knoppen op onze website
             openen alleen de app met een voorbereid bericht; pas als u verstuurt, ontvangen wij het.
           </li>
           <li>
-            <strong>Google</strong> (Tag Manager en bijbehorende meet- en advertentiediensten), alleen als u daarvoor
-            toestemming geeft.
+            <strong>Google</strong> (Verenigde Staten): Tag Manager wordt bij elk bezoek geladen. Meet- en
+            advertentiecookies van Google plaatsen wij alleen als u daarvoor toestemming geeft.
           </li>
           <li>
             <strong>OpenStreetMap</strong>: de kaart op onze website wordt door OpenStreetMap geladen, waardoor uw
@@ -78,8 +79,8 @@ export default function PrivacyPage() {
           Bij uw eerste bezoek vragen wij om uw keuze. Kiest u &ldquo;Alleen noodzakelijk&rdquo;, dan worden er geen
           meet- of advertentiecookies geplaatst. Uw keuze slaan wij op in uw browser, zodat wij u niet steeds opnieuw
           hoeven te vragen. Kiest u &ldquo;Accepteren&rdquo;, dan mag Google statistieken verzamelen en het resultaat
-          van advertenties meten. Een eerdere keuze kunt u wijzigen door de gegevens van deze website in uw browser te
-          wissen; de melding verschijnt dan opnieuw.
+          van advertenties meten. U kunt uw keuze altijd wijzigen of uw toestemming intrekken via
+          &ldquo;Cookie-instellingen&rdquo; onderaan elke pagina; de melding verschijnt dan opnieuw.
         </p>
       </LegalSection>
 

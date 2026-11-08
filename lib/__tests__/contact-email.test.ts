@@ -25,8 +25,10 @@ describe('contactMessageSchema', () => {
     expect(contactMessageSchema.safeParse({ ...valid, ...change }).success).toBe(false)
   })
 
-  it('rejects a filled-in honeypot as invalid input', () => {
-    expect(contactMessageSchema.safeParse({ ...valid, botcheck: 'on' }).success).toBe(false)
+  it('lets a filled-in honeypot through, so the action can drop it silently', () => {
+    const parsed = contactMessageSchema.safeParse({ ...valid, botcheck: 'spam' })
+    expect(parsed.success).toBe(true)
+    expect(parsed.data?.botcheck).toBe('spam')
   })
 })
 

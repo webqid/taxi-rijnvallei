@@ -20,11 +20,13 @@ import { formatRoutePrice, getRoute, type RouteExample } from '@/lib/config/rout
 import { getAirportOffers, getServiceSchema } from '@/lib/config/structured-data'
 import { pageMetadata } from '@/lib/seo'
 
+/** Every local page has its own opengraph-image.tsx next to its page.tsx (see lib/og-image.tsx). */
 export function locationMetadata(location: LocationPage): Metadata {
   return pageMetadata({
     title: location.title,
     description: location.description,
     path: `/${location.slug}`,
+    ownShareImage: true,
   })
 }
 

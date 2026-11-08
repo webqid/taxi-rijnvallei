@@ -27,8 +27,11 @@ export const contactMessageSchema = z.object({
     .record(z.string().max(40), z.string().max(300))
     .refine((fields) => Object.keys(fields).length <= 12)
     .optional(),
-  /** Honeypot: hidden from visitors, so only bots fill it in. */
-  botcheck: z.string().max(0).optional(),
+  /**
+   * Honeypot: hidden from visitors, so only bots fill it in. It is accepted
+   * here, so the action can drop the message while telling the bot it worked.
+   */
+  botcheck: z.string().max(500).optional(),
 })
 
 export type ContactMessage = z.infer<typeof contactMessageSchema>

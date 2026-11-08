@@ -9,6 +9,27 @@ interface PageMetadataOptions {
   path: string
   absoluteTitle?: boolean
   noIndex?: boolean
+  /**
+   * The page has its own opengraph-image file (the local pages,
+   * /taxi-schiphol). The site image is then left out: Next.js uses a page's
+   * image file only when its `openGraph` sets no `images`.
+   */
+  ownShareImage?: boolean
+}
+
+/**
+ * The site's share image (app/opengraph-image.tsx, 1200 × 630).
+ *
+ * Because every page sets its own `openGraph`, the image of the root layout is
+ * replaced as well, so it is added back here. Twitter is left without images on
+ * purpose: Next.js then copies them from `openGraph`, a page's own image file
+ * included.
+ */
+const DEFAULT_SHARE_IMAGE = {
+  url: '/opengraph-image',
+  width: 1200,
+  height: 630,
+  alt: `${SITE.name} - Taxiservice Ede, Wageningen en omgeving`,
 }
 
 /**
@@ -24,6 +45,7 @@ export function pageMetadata({
   path,
   absoluteTitle = false,
   noIndex = false,
+  ownShareImage = false,
 }: PageMetadataOptions): Metadata {
   const fullTitle = absoluteTitle ? title : `${title} | ${SITE.name}`
 
@@ -38,6 +60,7 @@ export function pageMetadata({
       url: path,
       title: fullTitle,
       description,
+      ...(!ownShareImage && { images: [DEFAULT_SHARE_IMAGE] }),
     },
     twitter: {
       card: 'summary_large_image',
