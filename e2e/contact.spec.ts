@@ -2,23 +2,11 @@ import { test, expect, type Page } from '@playwright/test'
 import { SITE } from '../lib/config/site'
 
 /**
- * The contact form posts straight to Web3Forms, which e-mails the taxi company.
- * Every test answers that request locally, so running the suite never sends a
- * real e-mail. The captured form fields are returned for assertions.
+ * The contact form calls a Server Action that e-mails the company via Resend.
+ * Run the server with CONTACT_DRY_RUN=1 (playwright.config.ts does this for
+ * `pnpm dev`), so the suite never sends a real e-mail. The content of the
+ * e-mail is covered by lib/__tests__/contact-email.test.ts.
  */
-async function mockWeb3Forms(page: Page) {
-  const submissions: Record<string, string>[] = []
-  await page.route('https://api.web3forms.com/submit', async (route) => {
-    const body = route.request().postDataBuffer()
-    const contentType = route.request().headers()['content-type'] ?? ''
-    const form = await new Response(body ? new Uint8Array(body) : null, {
-      headers: { 'content-type': contentType },
-    }).formData()
-    submissions.push(Object.fromEntries([...form.entries()].map(([key, value]) => [key, String(value)])))
-    await route.fulfill({ json: { success: true, message: 'Email sent successfully!' } })
-  })
-  return submissions
-}
 
 function localDateTime(daysAhead: number, hours: number) {
   const date = new Date()
@@ -35,7 +23,6 @@ async function selectLocation(page: Page, label: string, query: string) {
 test.describe('Contact Form', () => {
   test.describe('Without reservation', () => {
     test('should submit contact form with basic info', async ({ page }) => {
-      const submissions = await mockWeb3Forms(page)
       await page.goto('/')
       const contactSection = page.locator('#contact')
       await contactSection.scrollIntoViewIfNeeded()
@@ -48,27 +35,16 @@ test.describe('Contact Form', () => {
 
       await expect(page.getByText('Bedankt voor uw aanvraag!')).toBeVisible({ timeout: 10000 })
       await expect(page.getByText('Wij nemen zo snel mogelijk contact met u op')).toBeVisible()
-      expect(submissions).toHaveLength(1)
-      expect(submissions[0]).toMatchObject({
-        name: 'Jan de Tester',
-        phone: '0612345678',
-        email: 'jan@test.nl',
-        message: 'Dit is een testbericht',
-      })
-      expect(submissions[0].subject).toContain('Jan de Tester')
     })
 
     test('should not submit without the required fields', async ({ page }) => {
-      const submissions = await mockWeb3Forms(page)
       await page.goto('/')
       await page.locator('#contact').getByRole('button', { name: /Verstuur aanvraag/i }).click()
 
       await expect(page.getByText('Bedankt voor uw aanvraag!')).not.toBeVisible()
-      expect(submissions).toHaveLength(0)
     })
 
     test('should not submit with an invalid email', async ({ page }) => {
-      const submissions = await mockWeb3Forms(page)
       await page.goto('/')
       await page.locator('#contact-name').fill('Jan de Tester')
       await page.locator('#contact-phone').fill('0612345678')
@@ -76,7 +52,6 @@ test.describe('Contact Form', () => {
       await page.locator('#contact').getByRole('button', { name: /Verstuur aanvraag/i }).click()
 
       await expect(page.getByText('Bedankt voor uw aanvraag!')).not.toBeVisible()
-      expect(submissions).toHaveLength(0)
     })
   })
 
@@ -101,7 +76,6 @@ test.describe('Contact Form', () => {
     }
 
     test('should submit contact form with booking data', async ({ page }) => {
-      const submissions = await mockWeb3Forms(page)
       await calculateAndReserve(page)
 
       await page.locator('#contact-name').fill('Jan de Tester')
@@ -111,15 +85,9 @@ test.describe('Contact Form', () => {
       await page.getByRole('button', { name: /Reservering aanvragen/i }).click()
 
       await expect(page.getByText('Bedankt voor uw aanvraag!')).toBeVisible({ timeout: 10000 })
-      expect(submissions).toHaveLength(1)
-      expect(submissions[0].subject).toBe('Nieuwe reservering van Jan de Tester')
-      expect(submissions[0].Van).toContain('Wageningen')
-      expect(submissions[0].Ophalen).toBeTruthy()
-      expect(submissions[0].Prijs).toMatch(/€/)
     })
 
     test('should show booking summary with return trip', async ({ page }) => {
-      await mockWeb3Forms(page)
       await calculateAndReserve(page, { withReturn: true })
 
       await expect(page.getByText('Heenreis', { exact: true })).toBeVisible()
@@ -127,7 +95,6 @@ test.describe('Contact Form', () => {
     })
 
     test('should allow clearing booking data', async ({ page }) => {
-      await mockWeb3Forms(page)
       await calculateAndReserve(page)
 
       await page.getByRole('button', { name: /Andere rit berekenen/i }).click()

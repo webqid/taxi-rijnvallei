@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// Set BASE_URL to test a server that is already running (for example a
-// preview deployment); otherwise `pnpm dev` is started on port 3000.
+// Set BASE_URL to test a server that is already running (start it with
+// CONTACT_DRY_RUN=1 so the contact tests send no e-mail); otherwise `pnpm dev`
+// is started on port 3000.
 const baseURL = process.env.BASE_URL ?? 'http://localhost:3000'
 
 export default defineConfig({
@@ -26,6 +27,8 @@ export default defineConfig({
     : {
         command: 'pnpm dev',
         url: baseURL,
+        // The contact form logs its e-mail instead of sending it.
+        env: { CONTACT_DRY_RUN: '1' },
         reuseExistingServer: !process.env.CI,
       },
 })

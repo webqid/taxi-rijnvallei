@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { sendContactMessage } from '@/lib/actions/contact'
 import { trackLead } from '@/lib/analytics'
 import { useBookingContext, type BookingData } from '@/lib/context/booking-context'
 import { SITE } from '@/lib/config/site'
@@ -32,7 +33,7 @@ const shortDateTime = new Intl.DateTimeFormat('nl-NL', {
   minute: '2-digit',
 })
 
-/** Booking details as extra fields, so they appear in the e-mail from Web3Forms. */
+/** Booking details as extra fields, so they appear in the e-mail. */
 function bookingFields(booking: BookingData): Record<string, string> {
   const { quote } = booking
   const fields: Record<string, string> = {
@@ -137,7 +138,8 @@ function BookingSummary({ booking, onClear }: { booking: BookingData; onClear: (
 type Status = 'idle' | 'sending' | 'success' | 'error'
 
 /**
- * Contact and reservation form. Submits directly to Web3Forms from the browser.
+ * Contact and reservation form. Sent by the Server Action in lib/actions/contact.ts,
+ * which e-mails the company via Resend.
  * When the visitor calculated a ride on /bereken, its details are included.
  */
 export function ContactForm() {
@@ -158,31 +160,32 @@ export function ContactForm() {
     setErrorMessage('')
 
     const formData = new FormData(form)
-    const name = String(formData.get('name') ?? '')
-    formData.append('access_key', SITE.web3formsAccessKey)
-    formData.append('from_name', `${SITE.name} website`)
-    formData.append(
-      'subject',
-      booking ? `Nieuwe reservering van ${name}` : `Nieuw bericht via taxirijnvallei.nl van ${name}`
-    )
-    if (booking) {
-      for (const [key, value] of Object.entries(bookingFields(booking))) formData.append(key, value)
-    }
+    const field = (name: string) => String(formData.get(name) ?? '')
 
     try {
-      const response = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: formData })
-      const result = await response.json()
-      if (!result.success) throw new Error(result.message || 'Verzenden mislukt')
+      const result = await sendContactMessage({
+        name: field('name'),
+        phone: field('phone'),
+        email: field('email'),
+        message: field('message'),
+        botcheck: field('botcheck'),
+        page: window.location.pathname,
+        booking: booking ? bookingFields(booking) : undefined,
+      })
+      if (!result.ok) {
+        setStatus('error')
+        setErrorMessage(result.error)
+        return
+      }
 
       trackLead(booking ? 'reservation' : 'contact', booking ? { value: booking.quote!.totalCents / 100, currency: 'EUR' } : {})
       form.reset()
       clearBookingData()
       setStatus('success')
-    } catch (error) {
+    } catch {
+      // Network error, or the page is from an older deployment ("Failed to find Server Action").
       setStatus('error')
-      setErrorMessage(
-        error instanceof Error ? error.message : 'Er is een fout opgetreden. Probeer het later opnieuw.'
-      )
+      setErrorMessage(`Verzenden is niet gelukt. Ververs de pagina en probeer het opnieuw, of bel ons op ${SITE.phone.display}.`)
     }
   }
 
@@ -217,8 +220,8 @@ export function ContactForm() {
         {booking && <BookingSummary booking={booking} onClear={handleClearBooking} />}
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Honeypot for Web3Forms spam protection: real visitors never see or tick it. */}
-          <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
+          {/* Honeypot against spam bots: hidden from visitors, so only bots fill it in. */}
+          <input type="text" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>

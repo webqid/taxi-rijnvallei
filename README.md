@@ -23,7 +23,7 @@ Business details, prices and texts live in `lib/config`, not in the components:
 
 | File | What |
 | --- | --- |
-| `site.ts` | Phone numbers, WhatsApp, addresses, KvK, GTM ID, Google place ID, Web3Forms key |
+| `site.ts` | Phone numbers, WhatsApp, addresses, KvK, GTM ID, Google review and Maps links |
 | `pricing.ts` | Taximeter rates, night surcharge, minimum fare |
 | `airport-fares.ts` | Fixed airport fares per region, waiting time, conditions |
 | `route-examples.ts` | The owner's fixed route prices (single trip), with distance and driving time. Only the owner's own prices: no estimates |
@@ -101,7 +101,7 @@ pnpm test:e2e     # E2E tests (Playwright)
 ## Testing
 
 - **Unit tests** (`lib/services/__tests__`): pricing, fixed airport fares, night and weekend surcharges. Times are tested in Dutch time, independent of the machine's time zone.
-- **E2E tests** (`e2e/`): price calculator, contact and reservation forms, landing pages, mobile call bar, `/review`. Web3Forms is mocked, so the tests never send real e-mails. The calculator tests use the real Nominatim and OSRM services. Set `BASE_URL` to test a server that is already running, and `E2E_PRODUCTION=1` as well when that is a production build (`next start`), which enables the caching test.
+- **E2E tests** (`e2e/`): price calculator, contact and reservation forms, landing pages, mobile call bar, `/review`. The contact form runs in dry-run mode (`CONTACT_DRY_RUN=1`, set by `playwright.config.ts`; set it yourself on a server you pass as `BASE_URL`), so the tests never send real e-mails. The calculator tests use the real Nominatim and OSRM services. Set `BASE_URL` to test a server that is already running, and `E2E_PRODUCTION=1` as well when that is a production build (`next start`), which enables the caching test.
 
 ## API routes
 
@@ -110,7 +110,7 @@ pnpm test:e2e     # E2E tests (Playwright)
 | `/api/geocode` | GET | Address suggestions (Nominatim), rate limited |
 | `/api/quote` | POST | Route (OSRM) and price, with fixed fares for airport rides, rate limited |
 
-The contact form posts directly from the browser to [Web3Forms](https://web3forms.com).
+The contact form calls a Server Action (`lib/actions/contact.ts`) that e-mails the company via [Resend](https://resend.com). It needs `RESEND_API_KEY`, `FROM_EMAIL` (an address on a domain verified in Resend) and optionally `CONTACT_EMAIL` (default: `SITE.email`), locally in `.env.local` and in the hosting environment. Input is validated (`lib/contact-email.ts`), a honeypot field stops simple bots and each IP address can send 5 messages per 10 minutes.
 
 ## Pricing
 

@@ -64,8 +64,6 @@ export const SITE = {
    */
   features: { priceCalculator: false as boolean },
 
-  /** Public Web3Forms access key (designed to be used client-side). */
-  web3formsAccessKey: '01f94a2a-07e4-4f29-9823-d6adf4cb39a7',
 } as const
 
 export function telHref(e164: string) {

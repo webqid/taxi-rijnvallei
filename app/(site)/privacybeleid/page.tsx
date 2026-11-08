@@ -52,7 +52,7 @@ export default function PrivacyPage() {
       <LegalSection title="Met wie delen wij gegevens?">
         <ul>
           <li>
-            <strong>Web3Forms</strong> bezorgt de berichten van het contactformulier per e-mail bij ons.
+            <strong>Resend</strong> bezorgt de berichten van het contactformulier per e-mail bij ons.
           </li>
           <li>
             <strong>WhatsApp (Meta)</strong> als u ons via WhatsApp een bericht stuurt. De knoppen op onze website
