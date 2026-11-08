@@ -19,6 +19,9 @@ import { SITE } from '@/lib/config/site'
 const ORGANIZATION_ID = `${SITE.url}/#organization`
 const [ede, wageningen] = SITE.addresses
 
+/** Square PNG of the steering-wheel logo (app/logo.png/route.tsx). */
+const LOGO_URL = `${SITE.url}/logo.png`
+
 const absoluteUrl = (path: string) => (path === '/' ? SITE.url : `${SITE.url}${path}`)
 
 const organizationRef = { '@type': 'TaxiService', '@id': ORGANIZATION_ID, name: SITE.name }
@@ -33,8 +36,8 @@ export function getOrganizationSchema() {
     description:
       'Taxi Rijnvallei is een taxibedrijf in Ede en Wageningen. Wij rijden 24/7 in de regio, met vaste prijzen naar Schiphol en andere luchthavens, en verzorgen zakelijk en particulier vervoer.',
     url: SITE.url,
-    logo: `${SITE.url}/logo.jpeg`,
-    image: `${SITE.url}/logo.jpeg`,
+    logo: LOGO_URL,
+    image: LOGO_URL,
     telephone: SITE.phone.e164,
     email: SITE.email,
     // Keep this address identical to the Google Business Profile (NAP consistency).
@@ -47,7 +50,7 @@ export function getOrganizationSchema() {
     geo: { '@type': 'GeoCoordinates', latitude: 51.9787, longitude: 5.6593 },
     areaServed: [
       ...LOCATIONS.map((location) => ({ '@type': 'City', name: location.name })),
-      ...['Rhenen', 'Renkum', 'Oosterbeek'].map((name) => ({ '@type': 'City', name })),
+      ...['Doorwerth', 'Oosterbeek', 'Harskamp', 'Otterlo'].map((name) => ({ '@type': 'City', name })),
     ],
     openingHoursSpecification: {
       '@type': 'OpeningHoursSpecification',
@@ -58,9 +61,8 @@ export function getOrganizationSchema() {
     priceRange: '€€',
     paymentAccepted: ['Cash', 'Credit Card', 'Debit Card', 'Invoice'],
     currenciesAccepted: 'EUR',
-    ...(SITE.googlePlaceId
-      ? { sameAs: [`https://www.google.com/maps/place/?q=place_id:${SITE.googlePlaceId}`] }
-      : {}),
+    // The Google Business Profile ties this site to the Maps listing.
+    ...(SITE.googleMapsUrl ? { hasMap: SITE.googleMapsUrl, sameAs: [SITE.googleMapsUrl] } : {}),
   }
 }
 

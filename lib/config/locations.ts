@@ -5,7 +5,7 @@
  * about Ede, both from Google Ads and in the organic results. Each page needs
  * its own text: near-identical pages are treated as duplicates by Google.
  */
-import { getFareRegion } from '@/lib/config/airport-fares'
+import { AIRPORT_WAITING, getFareRegion } from '@/lib/config/airport-fares'
 import {
   meterRatesSentence,
   nightSurchargeSentence,
@@ -394,8 +394,108 @@ const arnhem: LocationPage = {
   ],
 }
 
+const renkum: LocationPage = {
+  slug: 'taxi-renkum',
+  name: 'Renkum',
+  fareRegionId: 'rhenen-renkum',
+  title: `Taxi Renkum – 24/7, Rijnstate ${price('renkum-rijnstate')}`,
+  description: `Taxi in Renkum en Heelsum: vaste prijs naar Ziekenhuis Gelderse Vallei ${price('renkum-ziekenhuis')}, naar Rijnstate Arnhem ${price('renkum-rijnstate')} en naar Schiphol €${schipholDropOff('rhenen-renkum')}. Bel ${SITE.phone.display}.`,
+  heading: 'Taxi in Renkum',
+  lead: `Dag en nacht een taxi in Renkum en Heelsum: naar Ziekenhuis Gelderse Vallei voor ${price('renkum-ziekenhuis')}, naar Rijnstate in Arnhem voor ${price('renkum-rijnstate')} of naar Schiphol voor een vaste prijs.`,
+  intro: [
+    'Taxi Rijnvallei rijdt dag en nacht in Renkum en Heelsum, en ook in Doorwerth, Oosterbeek en de rest van de gemeente Renkum. Voor een ziekenhuisafspraak, een treinreis of een rit naar de luchthaven haalt de chauffeur u thuis op.',
+    `Veel inwoners van Renkum gaan naar Ziekenhuis Gelderse Vallei in Ede of naar Ziekenhuis Rijnstate in Arnhem. Voor beide ritten geldt een vaste prijs (${price('renkum-ziekenhuis')} naar Ede, ${price('renkum-rijnstate')} naar Arnhem, per taxi en enkele rit), zodat u vooraf weet wat u betaalt. Betalen kan met pin, contant, creditcard of op factuur.`,
+  ],
+  destinations: [
+    {
+      name: 'Ziekenhuis Gelderse Vallei',
+      description: `Het ziekenhuis in Ede. Vanuit Renkum of Heelsum ${price('renkum-ziekenhuis')} (enkele rit).`,
+    },
+    {
+      name: 'Ziekenhuis Rijnstate',
+      description: `Het ziekenhuis in Arnhem. Vanuit Renkum ${price('renkum-rijnstate')} (enkele rit).`,
+    },
+    {
+      name: 'Station Ede-Wageningen',
+      description: `Voor de intercity naar Utrecht, Amsterdam en Arnhem. Vanuit Renkum ${price('renkum-station')} (enkele rit).`,
+    },
+  ],
+  routes: ['renkum-ziekenhuis', 'renkum-rijnstate', 'renkum-station'],
+  faq: [
+    {
+      question: 'Wat kost een taxi van Renkum naar het ziekenhuis?',
+      answer: `Naar Ziekenhuis Gelderse Vallei in Ede kost een taxi vanuit Renkum of Heelsum een vaste prijs van ${price('renkum-ziekenhuis')}. Naar Ziekenhuis Rijnstate in Arnhem is dat ${price('renkum-rijnstate')}. Beide prijzen gelden per taxi voor een enkele rit.`,
+    },
+    {
+      question: 'Wat kost een taxi van Renkum naar Schiphol?',
+      answer: schipholFareAnswer('Renkum', 'rhenen-renkum'),
+    },
+    {
+      question: 'Rijden jullie ook in Heelsum, Doorwerth en Oosterbeek?',
+      answer: `Ja, wij rijden in de hele gemeente Renkum. Voor andere ritten dan hierboven rijden wij op het taximetertarief: ${meterRatesSentence}. ${ownRidePriceSentence}`,
+    },
+    {
+      question: 'Kan ik een taxi in Renkum van tevoren reserveren?',
+      answer: `Ja. Reserveer via telefoon (${SITE.phone.display}), WhatsApp of het contactformulier. Voor een afspraak in het ziekenhuis vertelt u de tijd van de afspraak, dan zorgen wij dat u op tijd bent.`,
+    },
+  ],
+}
+
+const rhenen: LocationPage = {
+  slug: 'taxi-rhenen',
+  name: 'Rhenen',
+  fareRegionId: 'rhenen-renkum',
+  title: `Taxi Rhenen – 24/7, Schiphol €${schipholDropOff('rhenen-renkum')}`,
+  description: `Taxi in Rhenen: dag en nacht bereikbaar, vaste prijs naar Schiphol €${schipholDropOff('rhenen-renkum')} en ${AIRPORT_WAITING.freeMinutes} minuten gratis wachttijd bij ophalen. Bel ${SITE.phone.display}.`,
+  heading: 'Taxi in Rhenen',
+  lead: `Dag en nacht een taxi in Rhenen: naar het station, het ziekenhuis in Ede of voor een vaste prijs van €${schipholDropOff('rhenen-renkum')} naar Schiphol.`,
+  intro: [
+    'Taxi Rijnvallei rijdt dag en nacht in Rhenen en omgeving. Of u nu naar het station, een afspraak in het ziekenhuis, uw werk of de luchthaven moet: de chauffeur haalt u op het afgesproken tijdstip thuis op.',
+    'Naar Schiphol rijdt u vanuit Rhenen voor een vaste prijs, die u vooraf weet. Voor andere ritten rijden wij op het taximetertarief, of u vraagt vooraf een prijs op. Betalen kan met pin, contant, creditcard of op factuur.',
+  ],
+  destinations: [
+    {
+      name: 'Station Rhenen',
+      description: 'Voor de trein richting Veenendaal en Utrecht. Wij brengen u tot aan de ingang.',
+    },
+    {
+      name: 'Ziekenhuis Gelderse Vallei',
+      description: 'Het ziekenhuis in Ede, voor afspraken, onderzoeken en bezoek.',
+    },
+    {
+      name: 'Schiphol',
+      description: `Vaste prijs vanuit Rhenen: €${schipholDropOff('rhenen-renkum')} wegbrengen, incl. ${AIRPORT_WAITING.freeMinutes} minuten gratis wachttijd bij ophalen.`,
+    },
+  ],
+  routes: [],
+  faq: [
+    {
+      question: 'Wat kost een taxi van Rhenen naar Schiphol?',
+      answer: schipholFareAnswer('Rhenen', 'rhenen-renkum'),
+    },
+    {
+      question: 'Wat kost een taxi in Rhenen?',
+      answer: `Voor ritten binnen en vanuit Rhenen rijden wij op het taximetertarief: ${meterRatesSentence}. ${ownRidePriceSentence}`,
+    },
+    {
+      question: 'Kan ik een taxi in Rhenen van tevoren reserveren?',
+      answer: `Ja. Reserveer via telefoon (${SITE.phone.display}), WhatsApp of het contactformulier. Voor een vroege vlucht of trein reserveert u het best de dag ervoor.`,
+    },
+  ],
+}
+
 /** Order used in navigation and link lists. */
-export const LOCATIONS: LocationPage[] = [ede, wageningen, bennekom, veenendaal, lunteren, barneveld, arnhem]
+export const LOCATIONS: LocationPage[] = [
+  ede,
+  wageningen,
+  bennekom,
+  veenendaal,
+  lunteren,
+  barneveld,
+  renkum,
+  rhenen,
+  arnhem,
+]
 
 export function getLocation(slug: LocationPage['slug']): LocationPage {
   const location = LOCATIONS.find((l) => l.slug === slug)

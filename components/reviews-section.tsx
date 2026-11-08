@@ -24,9 +24,9 @@ function Stars({ rating, className }: { rating: number; className?: string }) {
   )
 }
 
-function ReviewCard({ review }: { review: Review }) {
+function ReviewCard({ review, className }: { review: Review; className?: string }) {
   return (
-    <figure className="flex h-full flex-col rounded-xl border bg-card p-6 shadow-sm">
+    <figure className={cn('flex h-full flex-col rounded-xl border bg-card p-6 shadow-sm', className)}>
       {review.rating && <Stars rating={review.rating} className="mb-4" />}
       <blockquote className="flex-1 text-pretty">“{review.text}”</blockquote>
       <figcaption className="mt-4 text-sm text-muted-foreground">
@@ -42,8 +42,7 @@ function ReviewActions({ className }: { className?: string }) {
     <div className={cn('flex flex-col justify-center gap-3 sm:flex-row', className)}>
       {/* /review redirects to the Google review form: one short URL for cards and WhatsApp. */}
       <Button variant="cta" size="lg" asChild>
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- route handler, not a page */}
-        <a href="/review">Schrijf een review</a>
+        <a href="/review" target="_blank" rel="noopener noreferrer">Schrijf een review op Google</a>
       </Button>
       <Button variant="outline" size="lg" asChild>
         <a href={googleProfileUrl()} target="_blank" rel="noopener noreferrer">
@@ -102,8 +101,9 @@ export function ReviewsSection() {
           }
         />
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {REVIEWS.map((review) => (
-            <ReviewCard key={review.author} review={review} />
+          {/* Three reviews on phones, to keep the page short; all of them from tablet width. */}
+          {REVIEWS.map((review, index) => (
+            <ReviewCard key={review.author} review={review} className={index >= 3 ? 'hidden md:flex' : undefined} />
           ))}
         </div>
         <ReviewActions className="mt-10" />

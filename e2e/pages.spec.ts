@@ -9,6 +9,8 @@ const LANDING_PAGES = [
   { path: '/taxi-lunteren', heading: 'Taxi in Lunteren' },
   { path: '/taxi-barneveld', heading: 'Taxi in Barneveld' },
   { path: '/taxi-arnhem', heading: 'Taxi naar Arnhem' },
+  { path: '/taxi-renkum', heading: 'Taxi in Renkum' },
+  { path: '/taxi-rhenen', heading: 'Taxi in Rhenen' },
   { path: '/taxi-schiphol', heading: 'Taxi naar Schiphol voor een vaste prijs' },
   { path: '/zakelijk-vervoer', heading: 'Zakelijk taxivervoer in Ede, Wageningen en omgeving' },
   { path: '/tarieven', heading: 'Taxitarieven in Ede, Wageningen en omgeving' },
@@ -63,7 +65,7 @@ test.describe('Photos on the local pages', () => {
 })
 
 test.describe('Unknown URLs', () => {
-  for (const path of ['/wp-login.php', '/xmlrpc.php', '/privacybeleid', '/.env']) {
+  for (const path of ['/wp-login.php', '/xmlrpc.php', '/.env']) {
     test(`${path} returns a real 404`, async ({ request }) => {
       const response = await request.get(path, { maxRedirects: 0 })
       expect(response.status()).toBe(404)
@@ -135,7 +137,7 @@ test.describe('Mobile', () => {
 test('/review redirects to Google', async ({ request }) => {
   const response = await request.get('/review', { maxRedirects: 0 })
   expect(response.status()).toBe(307)
-  expect(response.headers().location).toMatch(/^https:\/\/(search|www)\.google\.com\//)
+  expect(response.headers().location).toMatch(/^https:\/\/(search\.google\.com|www\.google\.com|g\.page)\//)
 })
 
 test.describe('Floating WhatsApp button', () => {
@@ -172,5 +174,105 @@ test.describe('Floating WhatsApp button', () => {
     await page.locator('#faq').scrollIntoViewIfNeeded()
     await expect(page.locator(floating)).toBeHidden()
     await expect(page.locator('a[data-cta="whatsapp-bar"]')).toBeVisible()
+  })
+})
+
+test.describe('External links', () => {
+  for (const path of ['/', '/taxi-ede', '/taxi-schiphol', '/tarieven']) {
+    test(`${path}: external links open in a new window`, async ({ page }) => {
+      await page.goto(path)
+      // /review redirects to Google, so it counts as external.
+      const links = await page.locator('a[href^="http"], a[href="/review"]').evaluateAll((anchors) =>
+        anchors
+          .map((a) => a as HTMLAnchorElement)
+          .filter((a) => a.getAttribute('href') === '/review' || new URL(a.href).origin !== location.origin)
+          .map((a) => ({ href: a.href, target: a.target, rel: a.rel })),
+      )
+      expect(links.length).toBeGreaterThan(0)
+      for (const link of links) {
+        expect(link.target, link.href).toBe('_blank')
+        expect(link.rel, link.href).toContain('noopener')
+      }
+    })
+  }
+})
+
+test.describe('Search engine files and legal pages', () => {
+  test('the sitemap lists every landing page with an accurate lastmod and no priorities', async ({ request }) => {
+    const xml = await (await request.get('/sitemap.xml')).text()
+    for (const path of ['/taxi-renkum', '/taxi-rhenen', '/privacybeleid', '/algemene-voorwaarden', '/werkgebied']) {
+      expect(xml).toContain(`https://taxirijnvallei.nl${path}`)
+    }
+    expect(xml).toContain('<lastmod>')
+    expect(xml).not.toContain('<priority>')
+    expect(xml).not.toContain('<changefreq>')
+  })
+
+  test('/llms.txt describes the business and its prices as plain text', async ({ request }) => {
+    const response = await request.get('/llms.txt')
+    expect(response.headers()['content-type']).toContain('text/plain')
+    const text = await response.text()
+    expect(text).toContain('# Taxi Rijnvallei')
+    expect(text).toContain('/taxi-renkum')
+    expect(text).toContain('€')
+  })
+
+  test('/logo.png is a PNG and is the logo in the structured data', async ({ request, page }) => {
+    const response = await request.get('/logo.png')
+    expect(response.headers()['content-type']).toBe('image/png')
+    await page.goto('/')
+    const schema = await page.locator('script[type="application/ld+json"]').first().textContent()
+    expect(JSON.parse(schema!).logo).toBe('https://taxirijnvallei.nl/logo.png')
+  })
+
+  test('the structured data links the Google Business Profile', async ({ page }) => {
+    await page.goto('/')
+    const schema = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!)
+    expect(schema.sameAs[0]).toMatch(/^https:\/\/www\.google\.com\/maps\?cid=\d+$/)
+  })
+
+  for (const path of ['/taxi-ede', '/taxi-schiphol', '/taxi-renkum']) {
+    test(`${path} has its own share image`, async ({ page, request }) => {
+      await page.goto(path)
+      const url = await page.locator('meta[property="og:image"]').getAttribute('content')
+      expect(url).toContain(`${path}/opengraph-image`)
+      const image = await request.get(new URL(url!).pathname + new URL(url!).search)
+      expect(image.headers()['content-type']).toBe('image/png')
+    })
+  }
+
+  for (const [path, heading] of [
+    ['/privacybeleid', 'Privacybeleid'],
+    ['/algemene-voorwaarden', 'Algemene voorwaarden'],
+  ]) {
+    test(`${path} exists and is linked from the footer`, async ({ page }) => {
+      await page.goto('/')
+      await expect(page.getByRole('contentinfo').locator(`a[href="${path}"]`)).toBeVisible()
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
+    })
+  }
+})
+
+test.describe('Home page stays short', () => {
+  test('shows 6 questions and keeps the rest behind "Nog … vragen", still in the HTML', async ({ page }) => {
+    await page.goto('/')
+    const faq = page.locator('#faq')
+    const toggle = faq.getByText(/^Nog \d+ vragen$/)
+    await expect(toggle).toBeVisible()
+    const hidden = faq.locator('details details, details.group\\/more details')
+    expect(await hidden.count()).toBeGreaterThan(0)
+    await expect(hidden.first()).toBeHidden()
+    await toggle.click()
+    await expect(hidden.first()).toBeVisible()
+  })
+
+  test('shows three reviews on phones and all of them on larger screens', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/')
+    const visibleReviews = page.locator('#reviews figure:visible')
+    await expect(visibleReviews).toHaveCount(3)
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await expect(visibleReviews).not.toHaveCount(3)
   })
 })

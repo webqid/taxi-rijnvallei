@@ -40,7 +40,7 @@ export default function Home() {
       <ReviewsSection />
       <HowItWorks />
       <LocalSection />
-      <FaqSection />
+      <FaqSection visibleCount={6} />
       <ContactSection />
     </main>
   )

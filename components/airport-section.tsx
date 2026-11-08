@@ -1,10 +1,10 @@
 import Link from 'next/link'
-import { ArrowRight, Briefcase, CheckCircle, Clock, Euro, MapPin, Plane, Smile } from 'lucide-react'
+import { ArrowRight, Briefcase, CheckCircle, Clock, MapPin, Plane, Smile } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
-import { AirportFareTable } from '@/components/airport-fares'
+import { SchipholFareCard } from '@/components/airport-fares'
 import { PhoneLink } from '@/components/contact-links'
 import { SectionHeading } from '@/components/section-heading'
-import { AIRPORT_WAITING, formatPlaceList, getFareRegion } from '@/lib/config/airport-fares'
+import { AIRPORT_WAITING } from '@/lib/config/airport-fares'
 import { formatPrice } from '@/lib/services/pricing'
 
 const benefits = [
@@ -65,40 +65,24 @@ export function PickupSteps() {
   )
 }
 
-/** Airport fares and pickup service. The pickup steps and extras are on /taxi-schiphol. */
+/**
+ * Short airport block for the home page: the Schiphol price and the pickup
+ * service. All airports and regions, the pickup steps and the extras are on
+ * /taxi-schiphol.
+ */
 export default function AirportSection() {
-  const region = getFareRegion('rijnvallei')
-
   return (
     <section id="airport" className="py-20">
       <div className="container mx-auto px-4">
-        <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-xl bg-primary/10">
-          <Plane className="size-7 text-primary" aria-hidden="true" />
-        </div>
         <SectionHeading
           title="Luchthavenvervoer voor een vaste prijs"
           description="Ontspannen naar de luchthaven of weer thuis. Wij zorgen dat u op tijd bent, zonder stress."
         />
 
-        <div className="mx-auto grid max-w-5xl items-start gap-10 lg:grid-cols-2">
-          <div>
-            <h3 className="mb-4 text-xl font-semibold">Tarieven vanuit {formatPlaceList(region.places)}</h3>
-            <Card className="border-0 shadow-sm">
-              <CardContent className="p-4 sm:p-6">
-                <AirportFareTable regionId={region.id} />
-              </CardContent>
-            </Card>
-            <p className="mt-4 text-sm text-muted-foreground">
-              Prijzen inclusief 9% btw, voor 1–4 personen. Woont u elders?{' '}
-              <Link href="/taxi-schiphol" className="font-medium text-primary hover:underline">
-                Bekijk alle regio&apos;s
-              </Link>
-              .
-            </p>
-          </div>
+        <div className="mx-auto grid max-w-4xl items-center gap-10 md:grid-cols-2">
+          <SchipholFareCard regionId="rijnvallei" />
 
           <div>
-            <h3 className="mb-6 text-xl font-semibold">Ophaalservice luchthaven</h3>
             <ul className="space-y-4">
               {benefits.map((benefit) => (
                 <li key={benefit} className="flex items-start gap-3">
@@ -106,11 +90,11 @@ export default function AirportSection() {
                   <span>{benefit}</span>
                 </li>
               ))}
+              <li className="flex items-start gap-3">
+                <Plane className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+                <span>Ook naar Eindhoven, Rotterdam, Weeze, Maastricht en Brussel</span>
+              </li>
             </ul>
-            <p className="mt-6 flex items-start gap-3 text-sm text-muted-foreground">
-              <Euro className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-              Groep van 5–8 personen? Daarvoor gelden afwijkende tarieven; vraag een offerte aan.
-            </p>
             <Link
               href="/taxi-schiphol"
               className="mt-8 inline-flex items-center gap-1 font-semibold text-sky-700 hover:underline"

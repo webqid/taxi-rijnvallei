@@ -110,8 +110,7 @@ export default function Footer() {
               ))}
               <li>
                 {/* /review is a route handler that redirects to Google, not a page. */}
-                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                <a href="/review" className="transition-colors hover:text-background">
+                <a href="/review" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-background">
                   Schrijf een review
                 </a>
               </li>
@@ -124,12 +123,12 @@ export default function Footer() {
             © <CurrentYear /> {SITE.name}. Alle rechten voorbehouden.
           </p>
           <div className="flex gap-6">
-            <a href="#" className="transition-colors hover:text-background">
+            <Link href="/privacybeleid" className="transition-colors hover:text-background">
               Privacybeleid
-            </a>
-            <a href="#" className="transition-colors hover:text-background">
+            </Link>
+            <Link href="/algemene-voorwaarden" className="transition-colors hover:text-background">
               Algemene voorwaarden
-            </a>
+            </Link>
           </div>
         </div>
       </div>

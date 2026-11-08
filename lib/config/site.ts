@@ -42,6 +42,21 @@ export const SITE = {
   googlePlaceId: '' as string,
 
   /**
+   * Link to the Google review form. Easiest: in Google Business Profile open
+   * "Reviews" › "Vraag om reviews" (or "Share review form") and copy the link,
+   * which looks like https://g.page/r/XXXXXXXX/review. It wins over the place ID.
+   * While both are empty, /review opens Google Maps instead of the review form.
+   */
+  googleReviewUrl: 'https://g.page/r/CQDYbmdAmbboEBM/review' as string,
+
+  /**
+   * Public Google Maps page of the Business Profile. It was read from the
+   * review link above (the profile's CID), so it points to the same listing.
+   * Used for "Bekijk onze reviews" and as `sameAs` in the structured data.
+   */
+  googleMapsUrl: 'https://www.google.com/maps?cid=16768758764452894720' as string,
+
+  /**
    * Price calculator (/bereken) with reservation request. Hidden for now:
    * while `false`, no page links to it, /bereken redirects to the home page and
    * texts do not mention it. The example route prices stay. Set to `true` to
@@ -82,8 +97,17 @@ const MAPS_SEARCH_URL = `https://www.google.com/maps/search/?api=1&query=${encod
   'Taxi Rijnvallei Ede',
 )}`
 
+/** True once the link to the Google review form is set (see `googleReviewUrl`). */
+export function isReviewLinkConfigured() {
+  return Boolean(SITE.googleReviewUrl || SITE.googlePlaceId)
+}
+
+/** Short link to put in messages and on cards: it redirects to the review form. */
+export const REVIEW_SHORT_URL = `${SITE.url}/review`
+
 /** Page where customers can leave a Google review (used by /review). */
 export function googleWriteReviewUrl() {
+  if (SITE.googleReviewUrl) return SITE.googleReviewUrl
   return SITE.googlePlaceId
     ? `https://search.google.com/local/writereview?placeid=${SITE.googlePlaceId}`
     : MAPS_SEARCH_URL
@@ -91,6 +115,7 @@ export function googleWriteReviewUrl() {
 
 /** Google Business Profile with all reviews. */
 export function googleProfileUrl() {
+  if (SITE.googleMapsUrl) return SITE.googleMapsUrl
   return SITE.googlePlaceId
     ? `https://www.google.com/maps/place/?q=place_id:${SITE.googlePlaceId}`
     : MAPS_SEARCH_URL

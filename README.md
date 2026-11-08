@@ -14,6 +14,7 @@ Website for Taxi Rijnvallei, a taxi company in Ede, Wageningen and the surroundi
 | `/zakelijk-vervoer` | Business transport: invoicing, account requests |
 | `/bereken` | Price calculator with reservation request. **Hidden** (redirects to `/`) while `SITE.features.priceCalculator` is `false` |
 | `/review` | Redirects to the Google review form (short link for cards and WhatsApp) |
+| `/review-link` | For the owner, not linked and `noindex`: send the review link to a customer by WhatsApp or e-mail with one click, plus a QR code to print |
 | `/[slug]` | Fallback for any other one-segment URL (older ad landing pages), `noindex` |
 
 ## Editing content
@@ -32,6 +33,13 @@ Business details, prices and texts live in `lib/config`, not in the components:
 
 The FAQ answers, page titles and structured data read prices from these files, so a price change is made in one place.
 
+### Reviews
+
+- **Public:** the "Reed u met ons?" card in the contact section, the buttons in the reviews section and a footer link all point to `/review`, which redirects to the Google review form.
+- **Set the form link** in `lib/config/site.ts`: paste the link from Google Business Profile (Reviews › Vraag om reviews, looks like `https://g.page/r/…/review`) in `googleReviewUrl`, or set `googlePlaceId`. Until one is set, `/review` opens Google Maps and `/review-link` shows a warning. A redeploy is needed after changing it.
+- **Owner:** `/review-link` (bookmark it on the phone): type the customer's name and phone number or e-mail address, tap "Stuur via WhatsApp" or "Stuur via e-mail" and the message with the link opens ready to send. It also has the QR code for a card or sticker. Nothing is stored.
+- The message goes to every customer alike. Do not ask only happy customers or offer a reward: Google does not allow it.
+
 ### Navigation
 
 - **Header:** Luchthaven · Zakelijk · Tarieven · Werkgebied ▾ (a menu with every place; the label itself opens `/werkgebied`), the phone number and "Reserveren". The current page is marked (`aria-current`).
@@ -48,12 +56,20 @@ The calculator is hidden. `SITE.features.priceCalculator` in `site.ts` is `false
 
 Every phone number is rendered through `components/contact-links.tsx`, with the number in its own text node exactly as in `SITE.phone.display` (`0317-844466`). Google Ads "calls from website" conversion tracking (set up in GTM) can therefore replace it with a forwarding number. Calls to action carry a `data-cta` attribute (`call-hero`, `whatsapp-bar`, ...) for GTM click triggers, and successful form submissions push a GA4 `generate_lead` event to the data layer.
 
+## Search engines
+
+- `app/sitemap.ts`: one `lastmod` per page. Change the date of a page when its content changes; Google ignores `lastmod` when it is not accurate. No `priority`/`changefreq` (Google ignores them).
+- `app/robots.ts` allows everything except `/api/`. `/llms.txt` (`app/llms.txt/route.ts`) is a plain-text summary for AI assistants, built from the same price data as the pages.
+- Structured data (`lib/config/structured-data.ts`): logo is `/logo.png` (`app/logo.png/route.tsx`, the steering wheel), `sameAs`/`hasMap` is `SITE.googleMapsUrl`.
+- Share images: every local page and `/taxi-schiphol` has its own `opengraph-image` (`lib/og-image.tsx`), generated at build time. A photo is used when a JPEG exists in `OG_PHOTOS`.
+- `/privacybeleid` and `/algemene-voorwaarden` are plain pages (`components/legal-page.tsx`). Have the owner read them and update the date when something changes.
+
 ## Architecture
 
 - [Next.js 16.4](https://nextjs.org/) App Router with [Cache Components](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents) and [Partial Prefetching](https://nextjs.org/docs/app/api-reference/config/next-config-js/partialPrefetching) (`next.config.ts`)
 - All marketing pages live in the `app/(site)` route group, whose layout sets `ensureStatic = 'navigation'`: the build fails if a change would make one of them render per request
 - `app/[slug]` is the fallback for other one-segment URLs (old ad landing pages). A handful of slugs are prerendered (`generateStaticParams`); any other valid slug is rendered on its first visit and then stored in the ISR cache, so later visits come from the CDN (see the ISR with Cache Components guide)
-- `proxy.ts` answers URLs that can never be a page (`/wp-login.php`, `/privacybeleid`, ...) with a real 404, because a streamed page cannot change its 200 status afterwards. Its matcher only covers such URLs, so cached pages never pass through it. Remove `/privacybeleid` and `/algemene-voorwaarden` from it when those pages exist
+- `proxy.ts` answers URLs that can never be a page (`/wp-login.php`, `/.env`, ...) with a real 404, because a streamed page cannot change its 200 status afterwards. Its matcher only covers such URLs, so cached pages never pass through it.
 - The footer year is captured with `use cache`, because `new Date()` is not allowed while prerendering
 - Geocoding (Nominatim) and routing (OSRM) results are cached with `use cache: remote` (`lib/services`), shared between server instances where the platform provides a remote cache handler
 - React 19.3, Tailwind CSS 4, TypeScript, Radix UI primitives, TanStack Query (price calculator only), Zod, Leaflet

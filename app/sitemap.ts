@@ -2,24 +2,36 @@ import type { MetadataRoute } from 'next'
 import { LOCATIONS } from '@/lib/config/locations'
 import { SITE } from '@/lib/config/site'
 
-/** Date of the last content change. Update it when page content changes. */
-const LAST_MODIFIED = '2026-11-06'
+/**
+ * Date of the last content change per page. Update the date of a page when its
+ * content changes: Google only trusts `lastmod` when it is accurate, and
+ * ignores `priority` and `changefreq`, so those are left out.
+ */
+const LAST_MODIFIED = {
+  home: '2026-11-08',
+  airport: '2026-11-08',
+  locations: '2026-11-08',
+  area: '2026-11-08',
+  rates: '2026-11-08',
+  business: '2026-11-08',
+  legal: '2026-11-08',
+} as const
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const page = (path: string, priority: number): MetadataRoute.Sitemap[number] => ({
+  const page = (path: string, lastModified: string): MetadataRoute.Sitemap[number] => ({
     url: path === '/' ? SITE.url : `${SITE.url}${path}`,
-    lastModified: LAST_MODIFIED,
-    changeFrequency: 'monthly',
-    priority,
+    lastModified,
   })
 
   return [
-    page('/', 1),
-    page('/taxi-schiphol', 0.9),
-    ...LOCATIONS.map((location) => page(`/${location.slug}`, 0.9)),
-    page('/werkgebied', 0.8),
-    page('/tarieven', 0.8),
-    page('/zakelijk-vervoer', 0.8),
-    ...(SITE.features.priceCalculator ? [page('/bereken', 0.7)] : []),
+    page('/', LAST_MODIFIED.home),
+    page('/taxi-schiphol', LAST_MODIFIED.airport),
+    ...LOCATIONS.map((location) => page(`/${location.slug}`, LAST_MODIFIED.locations)),
+    page('/werkgebied', LAST_MODIFIED.area),
+    page('/tarieven', LAST_MODIFIED.rates),
+    page('/zakelijk-vervoer', LAST_MODIFIED.business),
+    page('/privacybeleid', LAST_MODIFIED.legal),
+    page('/algemene-voorwaarden', LAST_MODIFIED.legal),
+    ...(SITE.features.priceCalculator ? [page('/bereken', LAST_MODIFIED.rates)] : []),
   ]
 }

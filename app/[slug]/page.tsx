@@ -25,7 +25,7 @@ import { pageMetadata } from '@/lib/seo'
  * unlimited number of URLs would be duplicate content.
  *
  * The slug is read before anything is sent, so an invalid URL (/wp-login.php,
- * /privacybeleid) gets a real 404 status. A valid slug is rendered once and then
+ * /xmlrpc.php) gets a real 404 status. A valid slug is rendered once and then
  * stored in the ISR cache, so later visits are served from the CDN. The slugs in
  * `generateStaticParams` are prerendered at build time. See
  * node_modules/next/dist/docs/01-app/02-guides/incremental-static-regeneration-cache-components.md
@@ -35,8 +35,6 @@ type Params = Promise<{ slug: string }>
 
 /** Slugs prerendered at build time: the secondary service areas. */
 const PRERENDERED_SLUGS = [
-  'taxi-rhenen',
-  'taxi-renkum',
   'taxi-oosterbeek',
   'taxi-harskamp',
   'taxi-otterlo',
@@ -49,11 +47,9 @@ export function generateStaticParams() {
 }
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-// Pages linked from the site that do not exist yet: show a 404, not a taxi page.
-const RESERVED_SLUGS = new Set(['privacybeleid', 'algemene-voorwaarden'])
 
 function isValidSlug(slug: string) {
-  return slug.length <= 80 && SLUG_PATTERN.test(slug) && !RESERVED_SLUGS.has(slug)
+  return slug.length <= 80 && SLUG_PATTERN.test(slug)
 }
 
 function slugToTitle(slug: string): string {
