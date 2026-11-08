@@ -4,7 +4,29 @@ import * as React from 'react'
 import { Check, Copy, Mail, MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { mailtoUrl, normalizePhone, reviewMessage, whatsappShareUrl } from '@/lib/review-share'
+import { sendReviewRequest } from '@/lib/actions/review-request'
+import { mailtoUrl, normalizePhone, reviewMessage, reviewSubject, whatsappShareUrl } from '@/lib/review-share'
+
+/** The owner's key in the link, /review-link?sleutel=…, needed to send e-mail from the site. */
+const KEY_PARAM = 'sleutel'
+const KEY_STORAGE = 'review-link-key'
+
+/** The key from the link, or the one remembered on this device. */
+function ownerKey(): string {
+  const fromLink = new URLSearchParams(window.location.search).get(KEY_PARAM)
+  if (fromLink) return fromLink
+  try {
+    return localStorage.getItem(KEY_STORAGE) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+type EmailStatus =
+  | { state: 'idle' }
+  | { state: 'sending' }
+  | { state: 'sent'; to: string }
+  | { state: 'error'; message: string; noAccess?: boolean }
 
 interface ReviewShareProps {
   reviewUrl: string
@@ -35,16 +57,48 @@ function CopyButton({ text, children }: { text: string; children: React.ReactNod
 
 /**
  * Sends the review link to one customer: type a name and a number or e-mail
- * address (all optional), then open WhatsApp or the mail app with the message
- * ready. Nothing is stored or sent from here.
+ * address. WhatsApp opens with the message ready; the e-mail is sent by the
+ * site itself (lib/actions/review-request.ts), which needs the owner's key.
+ * Customer details are not stored.
  */
 export function ReviewShare({ reviewUrl, businessName }: ReviewShareProps) {
   const [name, setName] = React.useState('')
   const [phone, setPhone] = React.useState('')
   const [email, setEmail] = React.useState('')
+  const [emailStatus, setEmailStatus] = React.useState<EmailStatus>({ state: 'idle' })
 
   const message = reviewMessage({ reviewUrl, businessName, name })
   const phoneProblem = phone.trim() !== '' && normalizePhone(phone) === null
+  const mailAppUrl = mailtoUrl({ email, subject: reviewSubject(businessName), message })
+
+  // Remember the key from the link, so the page also sends when opened without it.
+  React.useEffect(() => {
+    const key = new URLSearchParams(window.location.search).get(KEY_PARAM)
+    if (!key) return
+    try {
+      localStorage.setItem(KEY_STORAGE, key)
+    } catch {
+      // Storage blocked: the key in the link still works.
+    }
+  }, [])
+
+  const sendEmail = async () => {
+    const to = email.trim()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+      setEmailStatus({ state: 'error', message: 'Vul het e-mailadres van de klant in.' })
+      return
+    }
+    setEmailStatus({ state: 'sending' })
+    try {
+      const result = await sendReviewRequest({ email: to, name, key: ownerKey() })
+      setEmailStatus(
+        result.ok ? { state: 'sent', to } : { state: 'error', message: result.error, noAccess: result.noAccess },
+      )
+    } catch {
+      // Network error, or the page is from an older deployment.
+      setEmailStatus({ state: 'error', message: 'Versturen is niet gelukt. Ververs de pagina en probeer het opnieuw.' })
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -85,7 +139,10 @@ export function ReviewShare({ reviewUrl, businessName }: ReviewShareProps) {
             type="email"
             inputMode="email"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => {
+              setEmail(event.target.value)
+              setEmailStatus({ state: 'idle' })
+            }}
             autoComplete="off"
           />
         </div>
@@ -98,13 +155,38 @@ export function ReviewShare({ reviewUrl, businessName }: ReviewShareProps) {
             Stuur via WhatsApp
           </a>
         </Button>
-        <Button variant="cta" size="xl" asChild>
-          <a href={mailtoUrl({ email, subject: `Hoe was uw rit met ${businessName}?`, message })} data-cta="review-email">
-            <Mail aria-hidden="true" />
-            Stuur via e-mail
-          </a>
+        <Button
+          type="button"
+          variant="cta"
+          size="xl"
+          onClick={sendEmail}
+          disabled={emailStatus.state === 'sending'}
+          data-cta="review-email"
+        >
+          <Mail aria-hidden="true" />
+          {emailStatus.state === 'sending' ? 'Versturen…' : 'Stuur via e-mail'}
         </Button>
       </div>
+
+      {emailStatus.state === 'sent' && (
+        <p role="status" className="flex items-center gap-2 text-sm font-medium text-emerald-700">
+          <Check className="size-4 shrink-0" aria-hidden="true" />
+          E-mail verstuurd naar {emailStatus.to}.
+        </p>
+      )}
+      {emailStatus.state === 'error' && (
+        <div role="alert" className="space-y-1 text-sm">
+          <p className="font-medium text-destructive">{emailStatus.message}</p>
+          <p className="text-muted-foreground">
+            {emailStatus.noAccess && 'Open deze pagina één keer via de link met de sleutel. '}
+            Of verstuur de e-mail{' '}
+            <a href={mailAppUrl} className="font-semibold text-primary underline">
+              via uw mailprogramma
+            </a>
+            .
+          </p>
+        </div>
+      )}
 
       <div>
         <p className="mb-2 text-sm font-medium">Het bericht</p>

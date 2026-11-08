@@ -28,6 +28,10 @@ export default async function ReviewLinkPage() {
             Stuur een klant na de rit met één klik de link naar het Google-reviewformulier, via WhatsApp of
             e-mail. De klant tikt op de link en kan meteen sterren geven en een tekst schrijven.
           </p>
+          <p className="text-pretty text-muted-foreground">
+            De e-mail verstuurt de website meteen, namens {SITE.name}. Antwoordt de klant, dan komt dat binnen op{' '}
+            {SITE.email}.
+          </p>
         </header>
 
         {!isReviewLinkConfigured() && (

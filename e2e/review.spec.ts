@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test'
 
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] })
 
+// Must match the server's REVIEW_LINK_KEY (playwright.config.ts sets it for `pnpm dev`).
+const REVIEW_LINK_KEY = process.env.REVIEW_LINK_KEY ?? 'e2e-sleutel'
+
 test.describe('Reviews', () => {
   test('the reviews section has a clear review link to Google, opening in a new window', async ({ page }) => {
     await page.goto('/taxi-ede')
@@ -49,11 +52,40 @@ test.describe('Review-link page for the owner', () => {
     await expect(whatsapp).toHaveAttribute('href', /^https:\/\/wa\.me\/\?text=/)
   })
 
-  test('builds an e-mail link', async ({ page }) => {
-    await page.getByLabel(/E-mailadres/).fill('klant@example.nl')
-    const href = (await page.getByRole('link', { name: 'Stuur via e-mail' }).getAttribute('href')) ?? ''
-    expect(href.startsWith('mailto:klant@example.nl?subject=')).toBe(true)
+  // The server runs with CONTACT_DRY_RUN=1, so these e-mails are logged, not sent.
+  test('sends the e-mail from the site with the key from the link', async ({ page }) => {
+    await page.goto(`/review-link?sleutel=${REVIEW_LINK_KEY}`)
+    await page.getByLabel(/Naam klant/).fill('Marieke')
+    await page.getByLabel(/E-mailadres/).fill('klant@example.com')
+    await page.getByRole('button', { name: 'Stuur via e-mail' }).click()
+    await expect(page.locator('main').getByRole('status')).toHaveText('E-mail verstuurd naar klant@example.com.')
+  })
+
+  test('remembers the key, so the page also sends when opened without it', async ({ page }) => {
+    // First use with the key in the link, as the owner's bookmark does.
+    await page.goto(`/review-link?sleutel=${REVIEW_LINK_KEY}`)
+    await page.getByLabel(/E-mailadres/).fill('klant@example.com')
+    await page.getByRole('button', { name: 'Stuur via e-mail' }).click()
+    await expect(page.locator('main').getByRole('status')).toHaveText('E-mail verstuurd naar klant@example.com.')
+
+    await page.goto('/review-link')
+    await page.getByLabel(/E-mailadres/).fill('tweede@example.com')
+    await page.getByRole('button', { name: 'Stuur via e-mail' }).click()
+    await expect(page.locator('main').getByRole('status')).toHaveText('E-mail verstuurd naar tweede@example.com.')
+  })
+
+  test('without the key it sends nothing and offers the mail app', async ({ page }) => {
+    await page.getByLabel(/E-mailadres/).fill('klant@example.com')
+    await page.getByRole('button', { name: 'Stuur via e-mail' }).click()
+    await expect(page.locator('main').getByRole('alert')).toContainText('nog niet ingesteld')
+    const href = (await page.getByRole('link', { name: 'via uw mailprogramma' }).getAttribute('href')) ?? ''
+    expect(href.startsWith('mailto:klant@example.com?subject=')).toBe(true)
     expect(decodeURIComponent(href)).toContain('https://taxirijnvallei.nl/review')
+  })
+
+  test('asks for the e-mail address before sending', async ({ page }) => {
+    await page.getByRole('button', { name: 'Stuur via e-mail' }).click()
+    await expect(page.locator('main').getByRole('alert')).toContainText('Vul het e-mailadres van de klant in.')
   })
 
   test('copies the link and the message', async ({ page }) => {

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { SITE } from '@/lib/config/site'
+import { escapeHtml } from '@/lib/utils'
 
 /**
  * Contact form message: validation and the e-mail sent to the company.
@@ -35,9 +36,6 @@ export const contactMessageSchema = z.object({
 })
 
 export type ContactMessage = z.infer<typeof contactMessageSchema>
-
-const escapeHtml = (value: string) =>
-  value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
 
 export function buildContactEmail(message: ContactMessage) {
   const subject = message.booking

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { mailtoUrl, normalizePhone, reviewMessage, whatsappShareUrl } from '@/lib/review-share'
+import { mailtoUrl, normalizePhone, reviewEmail, reviewMessage, whatsappShareUrl } from '@/lib/review-share'
 
 describe('normalizePhone', () => {
   it('turns Dutch numbers into the WhatsApp format', () => {
@@ -39,6 +39,29 @@ describe('reviewMessage', () => {
 
   it('greets the customer by name when given', () => {
     expect(reviewMessage({ ...base, name: '  Marieke ' }).startsWith('Hallo Marieke,')).toBe(true)
+  })
+})
+
+describe('reviewEmail', () => {
+  const base = { reviewUrl: 'https://taxirijnvallei.nl/review', businessName: 'Taxi Rijnvallei' }
+
+  it('has the same words as the WhatsApp message, plus how to opt out', () => {
+    const email = reviewEmail({ ...base, name: 'Marieke' })
+    expect(email.subject).toBe('Hoe was uw rit met Taxi Rijnvallei?')
+    expect(email.text.startsWith(reviewMessage({ ...base, name: 'Marieke' }))).toBe(true)
+    expect(email.text).toContain('Liever geen e-mail meer van ons? Beantwoord dan dit bericht.')
+  })
+
+  it('links the review form in the HTML', () => {
+    const { html } = reviewEmail(base)
+    expect(html).toContain('<a href="https://taxirijnvallei.nl/review"')
+    expect(html).toContain('Schrijf een review op Google')
+  })
+
+  it('escapes HTML in the name', () => {
+    const { html } = reviewEmail({ ...base, name: '<b>Jan</b>' })
+    expect(html).not.toContain('<b>Jan</b>')
+    expect(html).toContain('Hallo &#60;b&#62;Jan&#60;/b&#62;,')
   })
 })
 

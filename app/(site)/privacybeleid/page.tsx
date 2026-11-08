@@ -41,6 +41,10 @@ export default function PrivacyPage() {
             <strong>Websitegebruik.</strong> Met uw toestemming meten wij hoe de website wordt gebruikt en of onze
             advertenties werken (zie &ldquo;Cookies&rdquo;).
           </li>
+          <li>
+            <strong>Reviews.</strong> Na een rit vragen wij u soms per WhatsApp of e-mail om een review op Google.
+            Daarvoor gebruiken wij uw naam en telefoonnummer of e-mailadres. Liever niet? Laat het ons weten.
+          </li>
         </ul>
         <p>
           Wij gebruiken uw gegevens niet voor andere doelen en verkopen ze niet. De grondslag is de uitvoering van de
@@ -52,8 +56,8 @@ export default function PrivacyPage() {
       <LegalSection title="Met wie delen wij gegevens?">
         <ul>
           <li>
-            <strong>Resend</strong> (Verenigde Staten) bezorgt de berichten van het contactformulier per e-mail bij
-            ons.
+            <strong>Resend</strong> (Verenigde Staten) verstuurt onze e-mails: de berichten van het contactformulier
+            en ons verzoek om een review.
           </li>
           <li>
             <strong>WhatsApp (Meta)</strong> als u ons via WhatsApp een bericht stuurt. De knoppen op onze website

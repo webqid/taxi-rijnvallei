@@ -37,7 +37,8 @@ The FAQ answers, page titles and structured data read prices from these files, s
 
 - **Public:** the "Schrijf een review op Google" button in the reviews section and the "Schrijf een review" link in the footer point to `/review`, which redirects to the Google review form.
 - **Set the form link** in `lib/config/site.ts`: paste the link from Google Business Profile (Reviews › Vraag om reviews, looks like `https://g.page/r/…/review`) in `googleReviewUrl`, or set `googlePlaceId`. Until one is set, `/review` opens Google Maps and `/review-link` shows a warning. A redeploy is needed after changing it.
-- **Owner:** `/review-link` (bookmark it on the phone): type the customer's name and phone number or e-mail address, tap "Stuur via WhatsApp" or "Stuur via e-mail" and the message with the link opens ready to send. It also has the QR code for a card or sticker. Nothing is stored.
+- **Owner:** `/review-link?sleutel=<REVIEW_LINK_KEY>` (bookmark it, or add it to the home screen of the phone): type the customer's name and phone number or e-mail address. "Stuur via WhatsApp" opens WhatsApp with the message ready; "Stuur via e-mail" sends the e-mail straight away via Resend (`lib/actions/review-request.ts`), and replies go to `SITE.email`. It also has the QR code for a card or sticker. Customer details are not stored.
+- **The key:** sending e-mail needs `REVIEW_LINK_KEY` (any long random string, `openssl rand -hex 16`) in the hosting environment, and the owner opens the link with `?sleutel=` once per device; the page remembers it. A Server Action is a public endpoint, so without the key anyone could make the site e-mail any address. Without a valid key the page sends nothing and offers the mail app instead.
 - The message goes to every customer alike. Do not ask only happy customers or offer a reward: Google does not allow it.
 
 ### Navigation
@@ -116,6 +117,8 @@ pnpm test:e2e     # E2E tests (Playwright)
 | `/api/quote` | POST | Route (OSRM) and price, with fixed fares for airport rides, rate limited |
 
 The contact form calls a Server Action (`lib/actions/contact.ts`) that e-mails the company via [Resend](https://resend.com). It needs `RESEND_API_KEY`, `FROM_EMAIL` (an address on a domain verified in Resend) and optionally `CONTACT_EMAIL` (default: `SITE.email`), locally in `.env.local` and in the hosting environment. Input is validated (`lib/contact-email.ts`), a honeypot field stops simple bots and each IP address can send 5 messages per 10 minutes.
+
+The review e-mail from `/review-link` (`lib/actions/review-request.ts`) uses the same Resend settings and also needs `REVIEW_LINK_KEY` (see Reviews). Both actions send through `lib/email.ts`; `CONTACT_DRY_RUN=1` logs every e-mail instead of sending it.
 
 ## Pricing
 

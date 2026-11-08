@@ -3,15 +3,12 @@
 import { headers } from 'next/headers'
 import { buildContactEmail, contactMessageSchema } from '@/lib/contact-email'
 import { SITE } from '@/lib/config/site'
+import { sendEmail } from '@/lib/email'
 
 /**
- * Sends the contact form to the company via Resend (https://resend.com).
- *
- * Environment variables (set them in the hosting dashboard as well):
- * - RESEND_API_KEY: API key with permission to send.
- * - FROM_EMAIL: sender on a domain verified in Resend, e.g. "website@taxirijnvallei.nl".
- * - CONTACT_EMAIL: where the messages go; defaults to SITE.email.
- * - CONTACT_DRY_RUN=1: log the e-mail instead of sending it (tests, local work).
+ * Sends the contact form to the company via Resend (lib/email.ts, which lists
+ * the environment variables). CONTACT_EMAIL sets where the messages go;
+ * it defaults to SITE.email.
  *
  * A Server Action is a public POST endpoint, so the input is validated here,
  * bots are stopped by the honeypot field, and each IP address can send a
@@ -38,11 +35,6 @@ function isRateLimited(ip: string) {
   return false
 }
 
-function sender() {
-  const from = process.env.FROM_EMAIL ?? ''
-  return from.includes('<') ? from : `${SITE.name} website <${from}>`
-}
-
 export async function sendContactMessage(input: unknown): Promise<ContactResult> {
   const parsed = contactMessageSchema.safeParse(input)
   if (!parsed.success) {
@@ -58,43 +50,14 @@ export async function sendContactMessage(input: unknown): Promise<ContactResult>
     return { ok: false, error: 'U heeft al enkele berichten gestuurd.' }
   }
 
-  const email = buildContactEmail(message)
-  const to = process.env.CONTACT_EMAIL || SITE.email
-
-  if (process.env.CONTACT_DRY_RUN === '1') {
-    console.info(`[contact] dry run, not sent to ${to}: ${email.subject}\n${email.text}`)
-    return { ok: true }
-  }
-
-  if (!process.env.RESEND_API_KEY || !process.env.FROM_EMAIL) {
-    console.error('[contact] RESEND_API_KEY or FROM_EMAIL is not set; message not sent.')
-    return { ok: false, error: GENERIC_ERROR }
-  }
-
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: sender(),
-        to: [to],
-        reply_to: message.email,
-        subject: email.subject,
-        text: email.text,
-        html: email.html,
-      }),
-      signal: AbortSignal.timeout(10_000),
-    })
-    if (!response.ok) {
-      console.error(`[contact] Resend answered ${response.status}: ${await response.text()}`)
-      return { ok: false, error: GENERIC_ERROR }
-    }
-    return { ok: true }
-  } catch (error) {
-    console.error('[contact] Sending via Resend failed', error)
-    return { ok: false, error: GENERIC_ERROR }
-  }
+  const sent = await sendEmail(
+    {
+      fromName: `${SITE.name} website`,
+      to: process.env.CONTACT_EMAIL || SITE.email,
+      replyTo: message.email,
+      ...buildContactEmail(message),
+    },
+    'contact',
+  )
+  return sent ? { ok: true } : { ok: false, error: GENERIC_ERROR }
 }
