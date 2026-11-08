@@ -26,6 +26,8 @@ const trustPoints = [
 export default function TrustSection() {
   return (
     <section className="py-16 bg-muted/30">
+      {/* Keeps the outline h1 → h2 → h3 for screen readers; the points speak for themselves visually. */}
+      <h2 className="sr-only">Waarom Taxi Rijnvallei?</h2>
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
           {trustPoints.map((point, index) => (
