@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
   // Partial Prefetching: a <Link> prefetches one shared App Shell per route.
   // See node_modules/next/dist/docs/01-app/02-guides/adopting-partial-prefetching.md
   partialPrefetching: true,
+  // Not `experimental.inlineCss`: it removes PageSpeed's "render-blocking"
+  // warning, but Next puts the CSS in the HTML twice (style tag and page data),
+  // so the home page grew from 30 to 67 KB gzip and first paint got slower
+  // in Lighthouse (1.54 s → 1.68 s, November 2026).
   images: {
     formats: ['image/avif', 'image/webp'],
     // 75 is the default; the wide banner photos use 60 (see PhotoFrame).

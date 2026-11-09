@@ -59,7 +59,8 @@ export function RoutePrices({
                       <span className="sr-only">naar</span> Schiphol
                     </span>
                   </p>
-                  <p className="text-sm text-muted-foreground">
+                  {/* Darker than text-muted-foreground, which is too light on sky-50 (WCAG AA). */}
+                  <p className="text-sm text-slate-600">
                     Vaste prijs · ophalen {formatEuro(schipholFare.pickUp)} · retour{' '}
                     {formatEuro(schipholFare.roundTrip)}
                   </p>
