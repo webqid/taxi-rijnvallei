@@ -65,7 +65,7 @@ test.describe('Photos on the local pages', () => {
 })
 
 test.describe('Unknown URLs', () => {
-  for (const path of ['/wp-login.php', '/xmlrpc.php', '/.env']) {
+  for (const path of ['/wp-login.php', '/xmlrpc.php', '/.env', `/taxi-${'a'.repeat(80)}`]) {
     test(`${path} returns a real 404`, async ({ request }) => {
       const response = await request.get(path, { maxRedirects: 0 })
       expect(response.status()).toBe(404)

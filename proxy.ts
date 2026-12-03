@@ -11,7 +11,10 @@ import { NextResponse, type NextRequest } from 'next/server'
  * ("Status codes").
  *
  * The matcher is limited to URLs that are certainly invalid, so the cached
- * pages (/, /taxi-ede, ...) are never routed through this function.
+ * pages (/, /taxi-ede, ...) are never routed through this function. The length
+ * limit matches `isValidSlug` in app/[slug]/page.tsx: that page reads the slug
+ * inside <Suspense>, after the 200 status has been sent, so it cannot give a
+ * 404 itself.
  */
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -36,5 +39,7 @@ export const config = {
   matcher: [
     // One path segment with a character that is not a-z, 0-9 or "-".
     '/((?=[^/]*[^a-z0-9/-])[^/]+)',
+    // One path segment longer than 80 characters.
+    '/([^/]{81,})',
   ],
 }

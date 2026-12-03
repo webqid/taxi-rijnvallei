@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowRight } from 'lucide-react'
@@ -30,11 +31,17 @@ import { pageMetadata } from '@/lib/seo'
  * Otherwise anyone could put their own words in the heading and the link
  * preview, such as /taxi-rijnvallei-is-failliet.
  *
- * The slug is read before anything is sent, so an invalid URL (/wp-login.php,
- * /xmlrpc.php) gets a real 404 status. A valid slug is rendered once and then
- * stored in the ISR cache, so later visits are served from the CDN. The slugs in
- * `generateStaticParams` are prerendered at build time. See
+ * Invalid URLs (/wp-login.php, /xmlrpc.php) never reach this page: proxy.ts
+ * answers them with a real 404 before anything renders. A valid slug is rendered
+ * once and then stored in the ISR cache, so later visits are served from the
+ * CDN. The slugs in `generateStaticParams` are prerendered at build time. See
  * node_modules/next/dist/docs/01-app/02-guides/incremental-static-regeneration-cache-components.md
+ *
+ * Only the <h1> depends on the slug, so only <SlugHeading> reads `params`, inside
+ * <Suspense>. Everything else is URL data-free and part of the route's App
+ * Shell, which Partial Prefetching shares between all links to /[slug]. Awaiting
+ * `params` at the top of the page would tie the shell to one URL. See
+ * node_modules/next/dist/docs/01-app/02-guides/adopting-partial-prefetching.md
  */
 
 type Params = Promise<{ slug: string }>
@@ -87,16 +94,26 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   })
 }
 
-export default async function SlugPage({ params }: { params: Params }) {
-  const { slug } = await params
-  if (!isValidSlug(slug)) notFound()
+const HEADING_CLASS = 'text-4xl leading-tight font-bold text-balance lg:text-6xl'
 
+/** The only part of the page that reads URL data. Must sit inside <Suspense>. */
+async function SlugHeading({ params }: { params: Params }) {
+  const { slug } = await params
+  // proxy.ts already rejects invalid characters; this also catches overlong slugs.
+  if (!isValidSlug(slug)) notFound()
+  return <h1 className={HEADING_CLASS}>{headingFor(slug)}</h1>
+}
+
+export default function SlugPage({ params }: { params: Params }) {
   return (
     <main id="main">
       <section id="hero" className="bg-linear-to-br from-primary/5 to-secondary/5 py-12 lg:py-20">
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-3xl space-y-6 text-center">
-            <h1 className="text-4xl leading-tight font-bold text-balance lg:text-6xl">{headingFor(slug)}</h1>
+            {/* Shown only during a client-side navigation; first visits get the prerendered heading. */}
+            <Suspense fallback={<h1 className={HEADING_CLASS}>{GENERAL_HEADING}</h1>}>
+              <SlugHeading params={params} />
+            </Suspense>
             <p className="text-xl leading-relaxed text-pretty text-muted-foreground">
               Betrouwbaar vervoer door Taxi Rijnvallei. Altijd op tijd, vaste tarieven en professionele
               chauffeurs. 24 uur per dag bereikbaar.
