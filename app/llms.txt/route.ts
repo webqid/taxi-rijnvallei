@@ -1,5 +1,6 @@
 import { AIRPORT_WAITING, getFareRegion } from '@/lib/config/airport-fares'
 import { LOCATIONS } from '@/lib/config/locations'
+import { languageNames } from '@/lib/config/languages'
 import { formatRoutePrice, FIXED_PRICE_ROUTES, getRoute } from '@/lib/config/route-examples'
 import { SITE } from '@/lib/config/site'
 
@@ -25,12 +26,14 @@ export function GET() {
     `- Adressen: ${address(ede)}; ${address(wageningen)}`,
     `- KvK: ${SITE.kvk}`,
     '- Bereikbaar: 24 uur per dag, 7 dagen per week',
+    `- Talen: ${languageNames()}`,
     '',
     '## Belangrijkste pagina\'s',
     `- [Taxi Schiphol](${SITE.url}/taxi-schiphol): vaste prijs vanuit Ede, Wageningen, Bennekom en Veenendaal: €${schiphol.dropOff} wegbrengen, €${schiphol.pickUp} ophalen, ${AIRPORT_WAITING.freeMinutes} minuten gratis wachttijd bij ophalen`,
     `- [Tarieven](${SITE.url}/tarieven): alle vaste prijzen voor veelgereden ritten`,
     `- [Zakelijk vervoer](${SITE.url}/zakelijk-vervoer): rijden op rekening voor bedrijven en instellingen`,
     `- [Werkgebied](${SITE.url}/werkgebied): overzicht van alle plaatsen`,
+    `- [Over ons](${SITE.url}/over-ons): ons wagenpark en de talen die wij spreken`,
     ...LOCATIONS.map((location) => `- [Taxi ${location.name}](${SITE.url}/${location.slug})`),
     '',
     '## Vaste prijzen (per taxi, enkele rit)',

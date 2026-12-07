@@ -20,6 +20,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Werkgebied',
     places: LOCATIONS.map((location) => ({ href: `/${location.slug}`, label: `Taxi ${location.name}` })),
   },
+  { href: '/over-ons', label: 'Over ons' },
 ]
 
 export function Logo() {
