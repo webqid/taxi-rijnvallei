@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { cacheLife } from 'next/cache'
 import { Clock, Mail, MessageCircle, Phone } from 'lucide-react'
 import { PhoneLink } from '@/components/contact-links'
+import { LanguageFlags } from '@/components/languages'
 import { CookieSettingsButton } from '@/components/cookie-settings-button'
 import { LogoMark } from '@/components/steering-wheel'
 import { LOCATIONS } from '@/lib/config/locations'
@@ -43,6 +44,9 @@ export default function Footer() {
               </address>
             ))}
             <p className="text-sm text-background/80">KvK {SITE.kvk}</p>
+            <Link href="/over-ons" className="mt-3 inline-block font-medium text-background hover:underline">
+              Over ons
+            </Link>
           </div>
 
           <div>
@@ -79,6 +83,7 @@ export default function Footer() {
                 <span>24/7 bereikbaar</span>
               </li>
             </ul>
+            <LanguageFlags className="mt-4 text-background/80" />
           </div>
 
           <nav aria-label="Werkgebied">

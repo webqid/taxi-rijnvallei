@@ -15,6 +15,7 @@ const LANDING_PAGES = [
   { path: '/zakelijk-vervoer', heading: 'Zakelijk taxivervoer in Ede, Wageningen en omgeving' },
   { path: '/tarieven', heading: 'Taxitarieven in Ede, Wageningen en omgeving' },
   { path: '/werkgebied', heading: 'Taxi in Ede, Wageningen en de hele Rijnvallei' },
+  { path: '/over-ons', heading: 'Over Taxi Rijnvallei' },
 ]
 
 test.describe('Landing pages', () => {
@@ -62,6 +63,49 @@ test.describe('Photos on the local pages', () => {
       }
     })
   }
+})
+
+test.describe('About us and languages', () => {
+  test('/over-ons shows the three cars of the fleet', async ({ page }) => {
+    await page.goto('/over-ons')
+    const fleet = page.locator('#wagenpark')
+    for (const car of ['Tesla Model Y', 'BMW 3 Serie Touring', 'Volvo V70']) {
+      await expect(fleet.getByRole('heading', { level: 3, name: car })).toBeVisible()
+      const image = fleet.getByRole('img', { name: new RegExp(car) })
+      await image.scrollIntoViewIfNeeded()
+      await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
+    }
+  })
+
+  test('"Over ons" is in the main navigation and the footer', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+    await expect(page.getByRole('banner').getByRole('link', { name: 'Over ons' })).toBeVisible()
+    await expect(page.getByRole('contentinfo').locator('a[href="/over-ons"]')).toBeVisible()
+  })
+
+  test('the home page and the landing pages name the six languages', async ({ page }) => {
+    for (const path of ['/', '/taxi-ede', '/over-ons']) {
+      await page.goto(path)
+      await expect(page.locator('#hero').getByText('Wij spreken', { exact: true })).toBeVisible()
+      await expect(page.locator('#hero').getByText('Nederlands, Engels, Russisch, Oekraïens, Pools en Perzisch')).toBeAttached()
+    }
+  })
+
+  test('the contact section lists each language in its own language', async ({ page }) => {
+    await page.goto('/taxi-ede')
+    const list = page.locator('#contact').getByRole('list', { name: 'Talen die wij spreken' })
+    await expect(list.getByRole('listitem')).toHaveCount(6)
+    await expect(list.locator('[lang="ru"]')).toHaveText('Русский')
+    await expect(list.locator('[lang="uk"]')).toHaveText('Українська')
+    await expect(list.locator('[lang="fa"]')).toHaveAttribute('dir', 'rtl')
+  })
+
+  test('the structured data lists the languages', async ({ page }) => {
+    await page.goto('/')
+    const schema = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!)
+    expect(schema.knowsLanguage).toEqual(['nl', 'en', 'ru', 'uk', 'pl', 'fa'])
+  })
 })
 
 test.describe('Unknown URLs', () => {

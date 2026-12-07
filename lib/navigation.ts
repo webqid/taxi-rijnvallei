@@ -23,7 +23,7 @@ export function isCurrent(item: NavItem, pathname: string | null): boolean {
 }
 
 // Pages that have a contact section with id="contact".
-const HAS_CONTACT_SECTION = /^\/(?:taxi-[a-z0-9-]+|tarieven|zakelijk-vervoer|werkgebied)$/
+const HAS_CONTACT_SECTION = /^\/(?:taxi-[a-z0-9-]+|tarieven|zakelijk-vervoer|werkgebied|over-ons)$/
 
 /**
  * Where "Reserveren" goes: the booking box on the home page, the contact form on

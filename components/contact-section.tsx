@@ -1,7 +1,8 @@
-import { Mail, MessageCircle, Phone } from 'lucide-react'
+import { Languages, Mail, MessageCircle, Phone } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { ContactForm } from '@/components/contact-form'
 import { PhoneLink, WhatsAppButton } from '@/components/contact-links'
+import { LanguageList } from '@/components/languages'
 import { SectionHeading } from '@/components/section-heading'
 import { SITE, type WhatsAppMessage } from '@/lib/config/site'
 
@@ -65,6 +66,17 @@ export default function ContactSection({ whatsappMessage = 'default' }: ContactS
                   <a href={`mailto:${SITE.email}`} className="text-primary transition-colors hover:text-primary/80">
                     {SITE.email}
                   </a>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4 p-6">
+                <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                  <Languages className="size-6 text-primary" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3 className="mb-1 font-semibold">Wij spreken uw taal</h3>
+                  <p className="mb-3 text-sm text-muted-foreground">Neem gerust contact op in uw eigen taal.</p>
+                  <LanguageList />
                 </div>
               </div>
             </CardContent>

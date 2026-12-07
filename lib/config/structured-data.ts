@@ -1,6 +1,7 @@
 import { HOW_IT_WORKS_STEPS } from '@/components/how-it-works'
 import { AIRPORTS, getFareRegion } from '@/lib/config/airport-fares'
 import type { FAQItem } from '@/lib/config/faq-data'
+import { LANGUAGES } from '@/lib/config/languages'
 import { LOCATIONS } from '@/lib/config/locations'
 import { SITE } from '@/lib/config/site'
 
@@ -60,6 +61,7 @@ export function getOrganizationSchema() {
     },
     priceRange: '€€',
     paymentAccepted: ['Cash', 'Credit Card', 'Debit Card', 'Invoice'],
+    knowsLanguage: LANGUAGES.map((language) => language.code),
     currenciesAccepted: 'EUR',
     // The Google Business Profile ties this site to the Maps listing.
     ...(SITE.googleMapsUrl ? { hasMap: SITE.googleMapsUrl, sameAs: [SITE.googleMapsUrl] } : {}),
@@ -166,5 +168,16 @@ export function getSpeakableSchema() {
       '@type': 'SpeakableSpecification',
       cssSelector: ['#hero h1', '#hero p', '#faq h2'],
     },
+  }
+}
+
+/** AboutPage for /over-ons, about the organisation in the root layout. */
+export function getAboutPageSchema({ description, path }: { description: string; path: string }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    url: absoluteUrl(path),
+    description,
+    mainEntity: organizationRef,
   }
 }

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ArrowRight, CheckCircle } from 'lucide-react'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { CallButton, WhatsAppButton } from '@/components/contact-links'
+import { LanguageFlags } from '@/components/languages'
 import { SITE, type WhatsAppMessage } from '@/lib/config/site'
 
 interface PageHeroProps {
@@ -52,6 +53,7 @@ export function PageHero({
               <CallButton cta={cta} />
               <WhatsAppButton cta={cta} message={whatsappMessage} />
             </div>
+            <LanguageFlags className="text-muted-foreground" />
             {SITE.features.priceCalculator && (
               <Link
                 href="/bereken"

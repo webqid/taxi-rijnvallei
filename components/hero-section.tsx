@@ -1,5 +1,6 @@
 import { CheckCircle, Star } from 'lucide-react'
 import { BookingBox, type QuickDestination } from '@/components/booking-box'
+import { LanguageFlags } from '@/components/languages'
 import { AIRPORT_WAITING, lowestDropOffFare } from '@/lib/config/airport-fares'
 import { GOOGLE_RATING } from '@/lib/config/reviews'
 import { formatLowestPriceTo } from '@/lib/config/route-examples'
@@ -56,6 +57,7 @@ export default function HeroSection() {
               </span>
             </a>
           )}
+          <LanguageFlags className="text-muted-foreground" />
         </div>
 
         <BookingBox

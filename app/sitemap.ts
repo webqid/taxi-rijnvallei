@@ -15,6 +15,7 @@ const LAST_MODIFIED = {
   rates: '2026-11-08',
   business: '2026-11-08',
   legal: '2026-11-08',
+  about: '2026-12-07',
 } as const
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -30,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/werkgebied', LAST_MODIFIED.area),
     page('/tarieven', LAST_MODIFIED.rates),
     page('/zakelijk-vervoer', LAST_MODIFIED.business),
+    page('/over-ons', LAST_MODIFIED.about),
     page('/privacybeleid', LAST_MODIFIED.legal),
     page('/algemene-voorwaarden', LAST_MODIFIED.legal),
     ...(SITE.features.priceCalculator ? [page('/bereken', LAST_MODIFIED.rates)] : []),
