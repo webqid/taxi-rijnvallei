@@ -69,9 +69,8 @@ test.describe('About us and languages', () => {
   test('/over-ons shows the three cars of the fleet', async ({ page }) => {
     await page.goto('/over-ons')
     const fleet = page.locator('#wagenpark')
-    for (const car of ['Tesla Model Y', 'BMW 3 Serie Touring', 'Volvo V70']) {
-      await expect(fleet.getByRole('heading', { level: 3, name: car })).toBeVisible()
-      const image = fleet.getByRole('img', { name: new RegExp(car) })
+    await expect(fleet.getByRole('listitem')).toHaveCount(3)
+    for (const image of await fleet.getByRole('img').all()) {
       await image.scrollIntoViewIfNeeded()
       await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
     }

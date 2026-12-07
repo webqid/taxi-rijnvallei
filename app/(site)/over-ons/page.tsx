@@ -56,16 +56,13 @@ export default function AboutPage() {
           />
           <ul className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
             {FLEET.map((car) => (
-              <li key={car.name} className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+              <li key={car.id} className="overflow-hidden rounded-2xl border bg-card shadow-sm">
                 <PhotoFrame
                   photo={car.photo}
                   className="aspect-3/2"
                   sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 100vw"
                 />
-                <div className="p-6">
-                  <h3 className="mb-2 text-lg font-semibold">{car.name}</h3>
-                  <p className="text-sm text-muted-foreground">{car.description}</p>
-                </div>
+                <p className="p-6 text-sm text-muted-foreground">{car.description}</p>
               </li>
             ))}
           </ul>

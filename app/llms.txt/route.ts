@@ -33,7 +33,7 @@ export function GET() {
     `- [Tarieven](${SITE.url}/tarieven): alle vaste prijzen voor veelgereden ritten`,
     `- [Zakelijk vervoer](${SITE.url}/zakelijk-vervoer): rijden op rekening voor bedrijven en instellingen`,
     `- [Werkgebied](${SITE.url}/werkgebied): overzicht van alle plaatsen`,
-    `- [Over ons](${SITE.url}/over-ons): ons wagenpark (Tesla Model Y, BMW 3 Serie Touring, Volvo V70) en de talen die wij spreken`,
+    `- [Over ons](${SITE.url}/over-ons): ons wagenpark en de talen die wij spreken`,
     ...LOCATIONS.map((location) => `- [Taxi ${location.name}](${SITE.url}/${location.slug})`),
     '',
     '## Vaste prijzen (per taxi, enkele rit)',
