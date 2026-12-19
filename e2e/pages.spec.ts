@@ -66,14 +66,31 @@ test.describe('Photos on the local pages', () => {
 })
 
 test.describe('About us and languages', () => {
-  test('/over-ons shows the three cars of the fleet', async ({ page }) => {
+  test('/over-ons shows the three cars of the fleet in a carousel', async ({ page }) => {
     await page.goto('/over-ons')
-    const fleet = page.locator('#wagenpark')
-    await expect(fleet.getByRole('listitem')).toHaveCount(3)
-    for (const image of await fleet.getByRole('img').all()) {
+    const carousel = page.getByRole('region', { name: "Foto's van ons wagenpark" })
+    await expect(carousel.getByRole('listitem')).toHaveCount(3)
+    for (const image of await carousel.getByRole('img').all()) {
       await image.scrollIntoViewIfNeeded()
       await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
     }
+  })
+
+  test('the fleet carousel moves with the arrows and the dots', async ({ page }) => {
+    await page.goto('/over-ons')
+    const carousel = page.getByRole('region', { name: "Foto's van ons wagenpark" })
+    const dot = (n: number) => carousel.getByRole('button', { name: `Foto ${n}`, exact: true })
+    await carousel.scrollIntoViewIfNeeded()
+    await expect(dot(1)).toHaveAttribute('aria-current', 'true')
+    await carousel.getByRole('button', { name: 'Volgende foto' }).click()
+    await expect(dot(2)).toHaveAttribute('aria-current', 'true')
+    await dot(3).click()
+    await expect(dot(3)).toHaveAttribute('aria-current', 'true')
+    // From the last photo, "Volgende" goes back to the first.
+    await carousel.getByRole('button', { name: 'Volgende foto' }).click()
+    await expect(dot(1)).toHaveAttribute('aria-current', 'true')
+    await carousel.getByRole('button', { name: 'Vorige foto' }).click()
+    await expect(dot(3)).toHaveAttribute('aria-current', 'true')
   })
 
   test('"Over ons" is in the main navigation and the footer', async ({ page }) => {
