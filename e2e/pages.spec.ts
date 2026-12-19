@@ -76,6 +76,15 @@ test.describe('About us and languages', () => {
     }
   })
 
+  test('the home page shows the fleet carousel under the hero, linking to /over-ons', async ({ page }) => {
+    await page.goto('/')
+    const fleet = page.locator('#wagenpark')
+    await expect(fleet.getByRole('region', { name: "Foto's van ons wagenpark" }).getByRole('listitem')).toHaveCount(3)
+    await expect(page.locator('#hero + #wagenpark')).toHaveCount(1)
+    await fleet.getByRole('link', { name: /Meer over ons/ }).click()
+    await expect(page).toHaveURL(/\/over-ons$/)
+  })
+
   test('the fleet carousel moves with the arrows and the dots', async ({ page }) => {
     await page.goto('/over-ons')
     const carousel = page.getByRole('region', { name: "Foto's van ons wagenpark" })
