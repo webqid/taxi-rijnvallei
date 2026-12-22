@@ -1,7 +1,6 @@
-import Link from 'next/link'
-import { Users } from 'lucide-react'
 import ContactSection from '@/components/contact-section'
 import { FLEET } from '@/components/fleet-photos'
+import { FleetSection } from '@/components/fleet-section'
 import { JsonLd } from '@/components/json-ld'
 import { LanguageList } from '@/components/languages'
 import { PageHero } from '@/components/page-hero'
@@ -48,36 +47,7 @@ export default function AboutPage() {
         }
       />
 
-      <section id="wagenpark" className="py-20">
-        <div className="container mx-auto px-4">
-          <SectionHeading
-            title="Ons wagenpark"
-            description="Comfortabele auto’s met ruimte voor vier passagiers en hun bagage."
-          />
-          <ul className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
-            {FLEET.map((car) => (
-              <li key={car.id} className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-                <PhotoFrame
-                  photo={car.photo}
-                  className="aspect-3/2"
-                  sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 100vw"
-                />
-                <p className="p-6 text-sm text-muted-foreground">{car.description}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="mx-auto mt-8 flex max-w-2xl items-start justify-center gap-2 text-center text-muted-foreground">
-            <Users className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-            <span>
-              Met een groep? Voor 5 tot 8 personen rijden wij met een grote taxi. Zie de{' '}
-              <Link href="/tarieven" className="font-medium text-primary hover:underline">
-                tarieven
-              </Link>
-              .
-            </span>
-          </p>
-        </div>
-      </section>
+      <FleetSection />
 
       <section id="talen" className="bg-muted/30 py-20">
         <div className="container mx-auto px-4">

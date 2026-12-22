@@ -1,6 +1,7 @@
 import AirportSection from '@/components/airport-section'
 import ContactSection from '@/components/contact-section'
 import FaqSection from '@/components/faq-section'
+import { FleetSection } from '@/components/fleet-section'
 import HeroSection from '@/components/hero-section'
 import { HowItWorks } from '@/components/how-it-works'
 import { JsonLd } from '@/components/json-ld'
@@ -21,8 +22,8 @@ export const metadata = pageMetadata({
 })
 
 /**
- * Seven sections, in the order a visitor decides: where to and what it costs,
- * airport fares, what others say, how booking works, where we drive, questions,
+ * Eight sections, in the order a visitor decides: where to and what it costs,
+ * the cars we drive, airport fares, what others say, how booking works, where we drive, questions,
  * contact. Rates in detail are on /tarieven, business transport on /zakelijk-vervoer.
  */
 export default function Home() {
@@ -30,6 +31,7 @@ export default function Home() {
     <main id="main">
       <JsonLd data={[getHowToSchema(), getSpeakableSchema()]} />
       <HeroSection />
+      <FleetSection aboutLink className="bg-muted/30" />
       <RoutePrices
         routes={HOME_ROUTES}
         title="Populaire ritten en prijzen"
