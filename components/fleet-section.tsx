@@ -1,21 +1,17 @@
 import Link from 'next/link'
-import { ArrowRight, Users } from 'lucide-react'
+import { Users } from 'lucide-react'
 import { FLEET } from '@/components/fleet-photos'
 import { PhotoCarousel } from '@/components/photo-carousel'
 import { PhotoFrame } from '@/components/photo-frame'
 import { SectionHeading } from '@/components/section-heading'
-import { cn } from '@/lib/utils'
 
 /**
- * "Ons wagenpark": the fleet photos in a carousel. On the home page, right
- * under the hero, with a link to /over-ons; on /over-ons itself without it.
- *
- * Below the fold on the home page, so the photos load lazily and the hero (with
- * the booking box) stays the first thing a visitor sees and the LCP element.
+ * "Ons wagenpark" on /over-ons: the fleet photos in a carousel, with a line
+ * about each car. The home page shows the same photos in its hero.
  */
-export function FleetSection({ aboutLink = false, className }: { aboutLink?: boolean; className?: string }) {
+export function FleetSection() {
   return (
-    <section id="wagenpark" className={cn('py-20', className)}>
+    <section id="wagenpark" className="py-20">
       <div className="container mx-auto px-4">
         <SectionHeading
           title="Ons wagenpark"
@@ -46,14 +42,6 @@ export function FleetSection({ aboutLink = false, className }: { aboutLink?: boo
             .
           </span>
         </p>
-        {aboutLink && (
-          <p className="mt-4 text-center">
-            <Link href="/over-ons" className="inline-flex items-center gap-1 font-semibold text-sky-700 hover:underline">
-              Meer over ons en de talen die wij spreken
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          </p>
-        )}
       </div>
     </section>
   )

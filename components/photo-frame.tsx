@@ -12,12 +12,15 @@ export function PhotoFrame({
   className,
   sizes,
   quality = 75,
+  eager = false,
 }: {
   photo: Photo
   className: string
   sizes: string
   /** 60 for wide banners: a lighter file at a size where the difference is hard to see. */
   quality?: 60 | 75
+  /** For the one photo that is on the first screen: loads at once and before other images. */
+  eager?: boolean
 }) {
   return (
     <div className={cn('relative overflow-hidden bg-muted', className)}>
@@ -27,6 +30,8 @@ export function PhotoFrame({
         fill
         sizes={sizes}
         quality={quality}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={eager ? 'high' : undefined}
         placeholder={photo.src.blurDataURL ? 'blur' : 'empty'}
         className="object-cover"
         style={{ objectPosition: photo.position }}
