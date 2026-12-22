@@ -11,9 +11,22 @@ import { cn } from '@/lib/utils'
  * scroll position. No autoplay: moving content needs a pause button (WCAG 2.2.2)
  * and visitors miss what moves away.
  *
+ * `variant`: "framed" is a rounded 3:2 photo with a caption and the dots below
+ * it. "hero" fills its column on a dark background, with the dots on the photo;
+ * on phones it has no arrows, so nothing covers the car (swipe or use the dots).
+ *
  * Pattern: https://www.w3.org/WAI/ARIA/apg/patterns/carousel/
  */
-export function PhotoCarousel({ label, slides }: { label: string; slides: React.ReactNode[] }) {
+export function PhotoCarousel({
+  label,
+  slides,
+  variant = 'framed',
+}: {
+  label: string
+  slides: React.ReactNode[]
+  variant?: 'framed' | 'hero'
+}) {
+  const hero = variant === 'hero'
   const trackRef = React.useRef<HTMLUListElement>(null)
   const [current, setCurrent] = React.useState(0)
   const count = slides.length
@@ -44,16 +57,21 @@ export function PhotoCarousel({ label, slides }: { label: string; slides: React.
     track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: smooth ? 'smooth' : 'auto' })
   }
 
-  // Centred on the 3:2 photo rather than on photo + caption: a third of the width down.
-  const arrow =
-    'absolute top-[33.333cqw] flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-background/90 text-foreground shadow-md transition hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+  const arrow = cn(
+    // Framed: centred on the 3:2 photo rather than on photo + caption, a third of the width down.
+    hero ? 'top-1/2 hidden sm:flex' : 'top-[33.333cqw] flex',
+    'absolute size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-background/90 text-foreground shadow-md transition hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+  )
 
   return (
     <section aria-roledescription="carrousel" aria-label={label} className="relative">
       <div className="@container relative">
         <ul
           ref={trackRef}
-          className="flex snap-x snap-mandatory overflow-x-auto rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className={cn(
+            'flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+            hero ? 'lg:rounded-2xl' : 'rounded-2xl'
+          )}
         >
           {slides.map((slide, index) => (
             <li
@@ -76,7 +94,7 @@ export function PhotoCarousel({ label, slides }: { label: string; slides: React.
         </button>
       </div>
 
-      <div className="mt-4 flex justify-center gap-1">
+      <div className={cn('flex justify-center gap-1', hero ? 'absolute inset-x-0 bottom-3' : 'mt-4')}>
         {slides.map((_, index) => (
           <button
             key={index}
@@ -89,7 +107,14 @@ export function PhotoCarousel({ label, slides }: { label: string; slides: React.
             <span
               className={cn(
                 'block h-2 rounded-full transition-all',
-                index === current ? 'w-6 bg-primary' : 'w-2 bg-foreground/25 group-hover:bg-foreground/40'
+                index === current ? 'w-6' : 'w-2',
+                hero
+                  ? index === current
+                    ? 'bg-amber-400'
+                    : 'bg-white/60 group-hover:bg-white'
+                  : index === current
+                    ? 'bg-primary'
+                    : 'bg-foreground/25 group-hover:bg-foreground/40'
               )}
             />
           </button>

@@ -76,13 +76,20 @@ test.describe('About us and languages', () => {
     }
   })
 
-  test('the home page shows the fleet carousel under the hero, linking to /over-ons', async ({ page }) => {
+  test('the home page hero opens with the fleet photos, and only the first loads eagerly', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
-    const fleet = page.locator('#wagenpark')
-    await expect(fleet.getByRole('region', { name: "Foto's van ons wagenpark" }).getByRole('listitem')).toHaveCount(3)
-    await expect(page.locator('#hero + #wagenpark')).toHaveCount(1)
-    await fleet.getByRole('link', { name: /Meer over ons/ }).click()
-    await expect(page).toHaveURL(/\/over-ons$/)
+    const hero = page.locator('#hero')
+    const photos = hero.getByRole('region', { name: "Foto's van ons wagenpark" }).getByRole('img')
+    await expect(photos).toHaveCount(3)
+    await expect(photos.nth(0)).toHaveAttribute('loading', 'eager')
+    await expect(photos.nth(1)).toHaveAttribute('loading', 'lazy')
+    // Edge to edge on a phone, with the heading and the start of the booking box on the first screen.
+    expect((await photos.nth(0).boundingBox())!.width).toBe(390)
+    await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 })
+    await expect(hero.getByRole('heading', { name: 'Waar wilt u naartoe?' })).toBeInViewport({ ratio: 1 })
+    await hero.getByRole('button', { name: 'Foto 2' }).click()
+    await expect(hero.getByRole('button', { name: 'Foto 2' })).toHaveAttribute('aria-current', 'true')
   })
 
   test('the fleet carousel moves with the arrows and the dots', async ({ page }) => {
