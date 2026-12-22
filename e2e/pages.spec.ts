@@ -92,6 +92,59 @@ test.describe('About us and languages', () => {
     await expect(hero.getByRole('button', { name: 'Foto 2' })).toHaveAttribute('aria-current', 'true')
   })
 
+  test('the hero carousel plays by itself every 3 seconds until it is paused', async ({ page }) => {
+    await page.goto('/')
+    const carousel = page.getByRole('region', { name: "Foto's van ons wagenpark" })
+    const current = carousel.locator('button[aria-current="true"]')
+    await expect(current).toHaveAccessibleName('Foto 2', { timeout: 6000 })
+    const start = Date.now()
+    await expect(current).toHaveAccessibleName('Foto 3', { timeout: 6000 })
+    expect(Date.now() - start).toBeGreaterThan(2500)
+    await expect(current).toHaveAccessibleName('Foto 1', { timeout: 6000 })
+
+    await carousel.getByRole('button', { name: 'Diavoorstelling pauzeren' }).click()
+    await page.waitForTimeout(4500)
+    await expect(current).toHaveAccessibleName('Foto 1')
+    // Play works at once, although the mouse and the focus are still on the button.
+    await carousel.getByRole('button', { name: 'Diavoorstelling afspelen' }).click()
+    await expect(current).toHaveAccessibleName('Foto 2', { timeout: 6000 })
+  })
+
+  test('the hero carousel waits under the mouse and stops after picking a photo', async ({ page }) => {
+    await page.goto('/')
+    const carousel = page.getByRole('region', { name: "Foto's van ons wagenpark" })
+    const current = carousel.locator('button[aria-current="true"]')
+    await carousel.getByRole('img').first().hover()
+    await page.waitForTimeout(4500)
+    await expect(current).toHaveAccessibleName('Foto 1')
+    await carousel.getByRole('button', { name: 'Foto 3' }).click()
+    await expect(carousel.getByRole('button', { name: 'Diavoorstelling afspelen' })).toBeVisible()
+    await page.mouse.move(5, 5)
+    await page.waitForTimeout(4500)
+    await expect(current).toHaveAccessibleName('Foto 3')
+  })
+
+  test('the hero carousel does not play by itself with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    const carousel = page.getByRole('region', { name: "Foto's van ons wagenpark" })
+    await expect(carousel.getByRole('button', { name: 'Diavoorstelling afspelen' })).toBeVisible()
+    await page.waitForTimeout(4500)
+    await expect(carousel.locator('button[aria-current="true"]')).toHaveAccessibleName('Foto 1')
+  })
+
+  for (const width of [1280, 1440, 1920]) {
+    test(`at ${width}px the hero photo and heading line up with the booking box`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/')
+      const box = (await page.locator('#boeken').boundingBox())!
+      const photo = (await page.getByRole('region', { name: "Foto's van ons wagenpark" }).boundingBox())!
+      const lead = (await page.locator('#hero p', { hasText: 'Vaste tarieven' }).boundingBox())!
+      expect(Math.abs(photo.y - box.y)).toBeLessThanOrEqual(1)
+      expect(Math.abs(lead.y + lead.height - (box.y + box.height))).toBeLessThanOrEqual(1)
+    })
+  }
+
   test('the fleet carousel moves with the arrows and the dots', async ({ page }) => {
     await page.goto('/over-ons')
     const carousel = page.getByRole('region', { name: "Foto's van ons wagenpark" })

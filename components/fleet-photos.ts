@@ -17,7 +17,7 @@ export const FLEET: FleetCar[] = [
     photo: {
       src: tesla,
       alt: 'Witte elektrische SUV van Taxi Rijnvallei met een taxilicht op het dak',
-      position: '45% 60%',
+      position: '45% 45%',
     },
   },
   {
@@ -35,7 +35,7 @@ export const FLEET: FleetCar[] = [
     photo: {
       src: volvo,
       alt: 'Witte stationwagen van Taxi Rijnvallei met een taxilicht op het dak',
-      position: '55% 60%',
+      position: '55% 30%',
     },
   },
 ]
